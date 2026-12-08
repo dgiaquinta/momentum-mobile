@@ -173,6 +173,16 @@ box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;z-index:30}
 #foglio .imp input{width:94px;border:1px solid var(--fil);border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;color:inherit;background:transparent}
 #foglio .imp label.via{opacity:.35}
 #barra{cursor:pointer}
+/* m0.15: la testata a due barre e la linguetta */
+.tsd{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .35s cubic-bezier(.3,.7,.2,1),opacity .3s}.tsd>div{min-height:0;overflow:hidden}.tsd>div>.tsr{padding-top:11px}
+.tsd.chiuso{grid-template-rows:0fr;opacity:0}
+.tsl i{font-style:normal;transition:opacity .2s}
+[data-tb] .etich span{transition:width .45s cubic-bezier(.3,.7,.2,1),opacity .25s}
+@media (prefers-reduced-motion:reduce){.tsd{transition:none}}
+.tsl{font-size:10px;font-weight:700;color:var(--nota);letter-spacing:.04em;line-height:12px;height:12px;margin:0 0 4px}.tsl b{color:var(--testo);opacity:.7;font-weight:600}
+.banda .r2>div:first-child>.tsr:first-child .tsl{margin-top:11px}
+[data-tb] .barra{margin-top:0!important;cursor:pointer;touch-action:pan-y}[data-tb] .etich{margin-top:5px}
+.tlg{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border:0;background:var(--carta);color:var(--blu);border-radius:0 0 10px 10px;padding:0 20px 1px;box-shadow:0 4px 6px rgba(16,24,40,.10);line-height:0;cursor:pointer}.tlg svg{transition:transform .3s}.tlg.ap svg{transform:rotate(180deg)}
 :root{--nuv:#1C68AA}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nuv:#4F9EE0}}
 :root[data-theme="dark"]{--nuv:#4F9EE0}
@@ -511,7 +521,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Periodi</span><div class="seg" id="vista"><button data-v="tutte" class="on">storia</button><button data-v="dal2000">dal 2000</button></div></div>
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.13 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.19 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -1473,6 +1483,16 @@ const ENG=(()=>{
   // le quote medie su tutta la storia (mesi coi dati di tutte le quote), da investiti e in difesa insieme
   function media(w){const k=chiave(w)+"#"+R();if(!QM.has(k)){const q=Motore.quoteMedie(B,Motore.cfgNuvola(par(w)),false).map(x=>100*x);
       QM.set(k,{sp:q[0],bond:q[1],cash:q[2],oro:q[3],fat:q[4]+q[5],set:q[6],com:q[7],tf:q[8]});}return QM.get(k);}
+  /* m0.14: le quote medie da investiti e in difesa (mesi coi dati di tutte le quote, come quoteMedie), in %, colonne della
+     testata; senza segnale azionario i mesi in difesa non ci sono (dif null) */
+  const QMD=new Map();
+  function medie(w){const k=chiave(w)+"#"+R();if(QMD.has(k))return QMD.get(k);
+    const o=norm(w),a=Motore.alloca(B,Motore.cfgNuvola(par(w)),B.i1872,B.i_fine),b0=B.i1872,i70=B.date.indexOf("1970-01");
+    const ok=i=>{const j=b0+i;return (!o.tf||B.div_has_tf[j]>0)&&(!o.oro||j>=i70)&&(!o.com||B.div_has_com[j]>0||B.div_coda[j]>0)&&(!o.fat||B.div_ok_f[j]>0)&&(!o.set||B.div_ok_set[j]>0);};
+    const S0={inv:new Array(9).fill(0),dif:new Array(9).fill(0)},Cn={inv:0,dif:0};
+    for(let i=0;i<a.n;i++){if(!ok(i))continue;const g=a.AFlag[i]===1?"dif":"inv";Cn[g]++;for(let j=0;j<9;j++)S0[g][j]+=a.A[i*9+j];}
+    const f=g=>{if(!Cn[g])return null;const v=S0[g].map(x=>100*x/Cn[g]);return {sp:v[0],fat:v[4]+v[5],set:v[6],tf:v[8],oro:v[3],com:v[7],bond:v[1],cash:v[2]};};
+    const r={inv:f("inv"),dif:f("dif")};if(QMD.size>60)QMD.delete(QMD.keys().next().value);QMD.set(k,r);return r;}
   // la nuvola grande: il PAC di base (100.000 + 2.000 al mese, tasse italiane) o il PIC di base (100.000 una volta); altrove niente
   /* m0.06: S&P 500 in dollari a 10 anni la nuvola grande (PAC intera, PIC p205); le altre varianti le nuvole ridotte di p206
      (dati_m/nuvole/<az>_<val>_<anni>_<pac|pic>.js), caricate la prima volta che servono; fuori dal capitale di base niente */
@@ -1509,7 +1529,7 @@ const ENG=(()=>{
     return p.slice(0,-1).join(", ")+(p.length>1?" e ":"")+p[p.length-1]+(s.length?", con "+s.join(" e "):", senza segnali");}
   function colonne(Bv){const o=Bv.i1872,N=Bv.i_fine-o+1,D=Motore.rendimentiDiv(Bv,o,N),col=(k,d)=>Array.from({length:N},(_,r)=>{const x=Bv[k][o+r]/(d||1);return isFinite(x)?x:0;}),ar=x=>Array.from(x,v=>isFinite(v)?v:0);
     return [col("RPL"),col("R10",100),col("RGold"),ar(D.MOM),ar(D.VAL),ar(D.TF),col("R3",100),ar(D.SET),ar(D.COM)];}
-  return {variante,colonne,VS,B,NG,enc,dec,chiave,PRESET,dati,frontiera,ecc,media,fonte,celle,vf,capTesto,nome,descr,R,bear,par,sharpe};
+  return {variante,colonne,VS,B,NG,enc,dec,chiave,PRESET,dati,frontiera,ecc,media,fonte,celle,vf,capTesto,nome,descr,R,bear,par,sharpe,medie,norm};
 })();
 function viola(r){const t=(r-1)/(TUTTI.length-1),a=[28,104,170],b=[110,170,220],c=[222,236,248];
   const m=(u,v,s)=>u.map((x,i)=>Math.round(x+(v[i]-x)*s));const z=t<.5?m(a,b,t*2):m(b,c,(t-.5)*2);return `rgb(${z})`;}
@@ -2568,17 +2588,7 @@ function pesi(){
     (T===0?`<div class="stp stp5">${D.map(col).join("")}</div>`:T===1?`<div class="stp stp3">${A.map(col).join("")}</div>`:
      `<div style="margin-top:8px">${G.map(([s,n,c,d,ok])=>`<div class="msr" style="--ac:${c}"><i class="dt" style="background:${c}"></i><span class="no">${n}<small>${d}</small></span><button class="msw${w[s]&&ok?" on":""}" data-sg="${s}" ${ok&&!bm?"":"disabled"} aria-label="segnale ${n}"></button></div>`).join("")}</div>`);
   const cn=document.getElementById("cnuv");cn.classList.toggle("fisso",S.var==="C");cn.style.top=(document.querySelector(".banda").offsetHeight)+"px";
-  // la barra: nominale o, toccata, la media su tutta la storia (segnali compresi)
-  const Q=S.media&&!bm?ENG.media(w):{sp:sp(),fat:fa(),set:se(),tf:w.tf,oro:w.oro,com:w.com||0,bond:w.bond||0,cash:w.cash||0};
-  const tut=[["#0A87C8",Q.sp],["#85B7EB",Q.fat],["#A493D6",Q.set],["#E24B4A",Q.tf],["#EF9F27",Q.oro],["#B07A55",Q.com],["#5FB28C",Q.bond],["#BFE8D4",Q.cash],["#1BAF7A",w.mix||0]],ba=document.getElementById("barra");
-  if(ba.children.length!==tut.length)ba.innerHTML=tut.map(()=>"<span></span>").join("");
-  tut.forEach((p,i)=>{const e=ba.children[i];e.style.width=p[1]+"%";e.style.background=p[0];e.style.borderLeft=(i&&p[1]>.5?2:0)+"px solid var(--carta)";});
-  ba.title=S.media&&!bm?"quote medie su tutta la storia: tocca per le nominali":"quote nominali: tocca per la media su tutta la storia";
-  const ET=[["",""],["",""],["",""],["TF","#E24B4A"],["O","#C9821F"],["Com","#8E5B38"],["B","#2F8F68"],["C","#86CDAD"],["B","#137A4F"]];
-  const et=document.getElementById("etich");if(et.children.length!==tut.length)et.innerHTML=tut.map(()=>"<span></span>").join("");
-  const azq=Q.sp+Q.fat+Q.set;
-  tut.forEach((p,i)=>{const e=et.children[i],v=Math.round(p[1]),wd=i===0?azq:i<3?0:p[1];e.style.width=wd+"%";e.style.color=i===0?"#0A87C8":ET[i][1];
-    e.textContent=i===0?(S.media&&!bm?"Media · Az. ":"Azionario ")+Math.round(azq):i<3?"":v>=5?(v>=15?ET[i][0]+" "+v:ET[i][0]+v):"";});
+  testata();
   // preset: i profili della dashboard, poi i due benchmark
   const ch=[ENG.PRESET.map(([n,p])=>[`<b>${n}</b>`,p]),[[`<b>${AZN()}</b>`,SP0],["<b>60/40</b>",{tf:0,oro:0,bond:0,cash:0,mix:40}]]];
   const bt=([n,z])=>`<button class="chip${rkey(z)===rkey(S.w)?" on":""}" data-w="${ENG.enc(z)}">${n}</button>`;
@@ -2594,7 +2604,53 @@ document.getElementById("stepB").addEventListener("click",e=>{const b=e.target.c
   if(b.dataset.k){const k=b.dataset.k,p=k==="pav"?10:5,tt=DIVK.includes(k)?Math.min(30,(w[k]||0)+70-somma):k==="pav"?50:30;w[k]=Math.max(0,Math.min(tt,(w[k]||0)+p*+b.dataset.d));}
   else if(b.dataset.sg)w[b.dataset.sg]=w[b.dataset.sg]?0:1;
   scegli(w);});
-document.getElementById("barra").addEventListener("click",()=>{S.media=!S.media;pesi();});
+/* m0.14 (utente, anteprime/testata_v2.html variante 2): la testata. In cima due barre, da investiti e in difesa, ciascuna con
+   le sue etichette; un tocco passa da nominale a media. Scorrendo (oltre 80 px, di nuovo intera sotto 20) una barra sola e
+   una linguetta a due pallini: il trascinamento a destra o sinistra passa fra investiti e difesa, il tocco fra nominale e
+   media. Nominale in difesa = il bersaglio della difesa piena (azionario al pavimento, TF, oro e commodities fissi, il resto
+   nel rifugio: Treasury); medie = motore, mesi investiti e in difesa. Senza segnale azionario la difesa non c'e' */
+var TS={m:0,su:0,ap:0};
+const TPZ=[["sp","#0A87C8","Az","#0A87C8"],["fat","#85B7EB","",""],["set","#A493D6","",""],["tf","#E24B4A","TF","#E24B4A"],["oro","#EF9F27","O","#C9821F"],["com","#B07A55","Com","#8E5B38"],["bond","#5FB28C","Tr","#2F8F68"],["cash","#BFE8D4","Tb","#86CDAD"],["mix","#1BAF7A","B","#137A4F"]];
+function quoteTestata(w,dif,media){const bm=!!(w.mix||w.pur);
+  if(bm)return dif?null:{sp:sp(w),fat:0,set:0,tf:0,oro:0,com:0,bond:0,cash:0,mix:w.mix||0};
+  if(!w.S&&dif)return null;
+  if(media){const M=ENG.medie(w);return dif?M.dif:M.inv;}
+  if(!dif)return {sp:sp(w),fat:fa(w),set:se(w),tf:w.tf,oro:w.oro,com:w.com||0,bond:w.bond||0,cash:w.cash||0};
+  const o=ENG.norm(w),E=o.pav;return {sp:E*(1-(o.fat+o.set)/100),fat:E*o.fat/100,set:E*o.set/100,tf:o.tf,oro:o.oro,com:o.com,bond:100-E-o.tf-o.oro-o.com,cash:0};}
+/* il filo di separazione solo fra pezzi visibili: sul primo pezzo visibile (azionario a zero) il bordo restava squadrato */
+function barraT(q,id){let prima=false;return `<div class="barra"${id?' id="barra"':""}>${TPZ.map(([k,c])=>{const v=q[k]||0,f=prima&&v>.5;if(v>.5)prima=true;return `<span style="width:${v}%;background:${c};border-left:${f?2:0}px solid var(--carta)"></span>`;}).join("")}</div>`;}
+/* le etichette solo dove ci stanno (circa 7,5 px a carattere sulla larghezza della barra): "Azionario 40", se no "Az 12", se no niente */
+function etichT(q,corto,id){const az=q.sp+q.fat+q.set,LW=(document.querySelector(".banda .r2>div:first-child")||{}).clientWidth||280,bw=LW,fit=(t,p)=>t.length*7.5<=p/100*bw+(p>0?6:0);
+  return `<div class="etich"${id?' id="etich"':""}>${TPZ.map(([k,c,n,tc],i)=>{const v=Math.round(i===0?az:(q[k]||0)),wd=i===0?az:i<3?0:(q[k]||0);
+    let t="";if(i===0){if(v>=5)t=!corto&&fit("Azionario "+v,wd)?"Azionario "+v:fit("Az "+v,wd)?"Az "+v:"";}else if(i>=3&&v>=5){const a=v>=15?n+" "+v:n+v;t=fit(a,wd)?a:"";}
+    return `<span style="width:${wd}%;color:${tc||c}">${t}</span>`;}).join("")}</div>`;}
+/* m0.15 (utente): in cima due barre a tutta larghezza, la scritta sopra ciascuna; scorrendo (oltre 80 px, intera sotto 20) una
+   barra sola e una linguetta che riapre le due barre (si richiude toccandola o scorrendo di nuovo). Il tocco su una barra
+   passa da nominale a media */
+/* m0.18 (utente: animazioni smooth): la struttura si costruisce una volta (due righe, la seconda in un contenitore che apre e
+   chiude l'altezza); poi cambiano solo larghezze e scritte, cosi' barre ed etichette scorrono */
+function pezziT(div,q){let prima=false;TPZ.forEach(([k,c],i)=>{const e=div.children[i],v=q[k]||0,f=prima&&v>.5;if(v>.5)prima=true;e.style.width=v+"%";e.style.background=c;e.style.borderLeft=(f?2:0)+"px solid var(--carta)";});}
+function scritteT(div,q){const az=q.sp+q.fat+q.set,bw=div.clientWidth||280,fit=(t,p)=>t.length*7.5<=p/100*bw+(p>0?6:0);
+  TPZ.forEach(([k,c,n,tc],i)=>{const e=div.children[i],v=Math.round(i===0?az:(q[k]||0)),wd=i===0?az:i<3?0:(q[k]||0);let t="";
+    if(i===0){if(v>=5)t=fit("Azionario "+v,wd)?"Azionario "+v:fit("Az "+v,wd)?"Az "+v:"";}else if(i>=3&&v>=5){const a=v>=15?n+" "+v:n+v;t=fit(a,wd)?a:"";}
+    e.style.width=wd+"%";e.style.color=tc||c;if(e.textContent!==t)e.textContent=t;});}
+function testata(){const el=document.querySelector(".banda .r2>div:first-child");if(!el)return;const w=S.w,M=TS.m?"media":"nominale";
+  if(!el.querySelector(".tsd")){const vuota=()=>`<div class="barra">${TPZ.map(()=>"<span></span>").join("")}</div><div class="etich">${TPZ.map(()=>"<span></span>").join("")}</div>`;
+    el.innerHTML=`<div class="tsr"><div class="tsl"><b>INVESTITI</b><i></i></div><div data-tb>${vuota()}</div></div>`+
+      `<div class="tsd"><div><div class="tsr"><div class="tsl"><b>IN DIFESA</b><i></i></div><div data-tb>${vuota()}<div class="etich tsn" style="margin-top:0;color:var(--nota);font-weight:500;display:none">senza segnale sull'azionario</div></div></div></div></div>`;
+    const [b1,b2]=el.querySelectorAll(".barra"),[e1,e2]=el.querySelectorAll(".etich:not(.tsn)");b1.id="barra";e1.id="etich";}
+  const qi=quoteTestata(w,0,TS.m),qd=quoteTestata(w,1,TS.m),[b1,b2]=el.querySelectorAll(".barra"),[e1,e2]=el.querySelectorAll(".etich:not(.tsn)"),[l1,l2]=el.querySelectorAll(".tsl i");
+  l1.textContent=" · "+M;pezziT(b1,qi);scritteT(e1,qi);
+  b2.style.display=e2.style.display=qd?"":"none";el.querySelector(".tsn").style.display=qd?"none":"";l2.textContent=qd?" · "+M:"";if(qd){pezziT(b2,qd);scritteT(e2,qd);}
+  el.querySelector(".tsd").classList.toggle("chiuso",!!TS.su&&!TS.ap);
+  let lg=document.querySelector(".banda .tlg");
+  if(TS.su){if(!lg){lg=document.createElement("button");lg.className="tlg";lg.type="button";lg.setAttribute("aria-label","mostra anche la difesa");document.querySelector(".banda").appendChild(lg);}
+    lg.classList.toggle("ap",!!TS.ap);if(!lg.firstChild)lg.innerHTML=`<svg width="16" height="10" viewBox="0 3 16 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>`;}
+  else if(lg)lg.remove();}
+{const banda=document.querySelector(".banda");let y0=0;
+  banda.addEventListener("click",e=>{if(e.target.closest(".tlg")){TS.ap=!TS.ap;y0=scrollY;testata();return;}if(e.target.closest("[data-tb]")){TS.m=1-TS.m;testata();}});
+  addEventListener("scroll",()=>{const y=scrollY,su=TS.su?y>20:y>80;if(su!==!!TS.su){TS.su=su?1:0;TS.ap=0;testata();return;}
+    if(TS.ap&&Math.abs(y-y0)>120){TS.ap=0;testata();}},{passive:true});}
 // impostazioni: capitale (PAC o PIC), importi e tasse
 document.querySelectorAll("#cap button").forEach(b=>b.onclick=()=>{S.cap=b.dataset.v;segOn("cap",S.cap);document.getElementById("capMl").classList.toggle("via",S.cap==="pic");tutto();});
 const TAX0=MOT.tasse.slice();
@@ -2667,7 +2723,7 @@ tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.13";
+const VNUM="m0.19";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

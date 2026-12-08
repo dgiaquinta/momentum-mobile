@@ -181,6 +181,7 @@ box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;z-index:30}
 @media (prefers-reduced-motion:reduce){.tsd{transition:none}}
 .tsl{font-size:10px;font-weight:700;color:var(--nota);letter-spacing:.04em;line-height:12px;height:12px;margin:0 0 4px}.tsl b{color:var(--testo);opacity:.7;font-weight:600}
 .banda .r2>div:first-child>.tsr:first-child .tsl{margin-top:11px}
+#bimpw{margin-top:14px}   /* m0.20: il centro del pulsante sul centro della prima barra (Tinky lo aveva a 7 px) */
 [data-tb] .barra{margin-top:0!important;cursor:pointer;touch-action:pan-y}[data-tb] .etich{margin-top:5px}
 .tlg{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border:0;background:var(--carta);color:var(--blu);border-radius:0 0 10px 10px;padding:0 20px 1px;box-shadow:0 4px 6px rgba(16,24,40,.10);line-height:0;cursor:pointer}.tlg svg{transition:transform .3s}.tlg.ap svg{transform:rotate(180deg)}
 :root{--nuv:#1C68AA}
@@ -521,7 +522,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Periodi</span><div class="seg" id="vista"><button data-v="tutte" class="on">storia</button><button data-v="dal2000">dal 2000</button></div></div>
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.19 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.20 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -2723,7 +2724,7 @@ tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.19";
+const VNUM="m0.20";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

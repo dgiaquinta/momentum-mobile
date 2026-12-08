@@ -169,8 +169,8 @@ box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;z-index:30}
 .msw.on{background:var(--ac)}.msw.on::after{transform:translateX(18px)}.msw:disabled{opacity:.3}
 #foglio .fr .seg button:disabled{opacity:.35}
 #foglio .imp{display:flex;gap:8px;justify-self:end}
-#foglio .imp label{display:flex;flex-direction:column;font-size:11px;font-weight:600;color:var(--nota)}
-#foglio .imp input{width:94px;border:1px solid var(--fil);border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;color:inherit;background:transparent}
+#foglio .imp label{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:11px;font-weight:600;color:var(--nota)}
+#foglio .imp input{width:94px;border:1px solid var(--fil);border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;color:inherit;background:transparent;text-align:center}
 #foglio .imp label.via{opacity:.35}
 #barra{cursor:pointer}
 /* m0.15: la testata a due barre e la linguetta */
@@ -526,13 +526,13 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Azionario</span><div class="seg" id="az"><button data-v="sp" class="on">S&amp;P 500</button><button data-v="w">MSCI World</button></div></div>
   <div class="fr"><span>Valuta</span><div class="seg" id="val"><button data-v="usd" class="on">$</button><button data-v="eur">€</button></div></div>
   <div class="fr"><span>Capitale</span><div class="seg" id="cap"><button data-v="pac" class="on">PAC</button><button data-v="pic">PIC</button></div></div>
-  <div class="fr"><span>Importi</span><div class="imp"><label>iniziale<input id="capL" type="number" inputmode="numeric" min="0" step="5000" value="100000"></label><label id="capMl">al mese<input id="capM" type="number" inputmode="numeric" min="0" step="500" value="2000"></label></div></div>
+  <div class="fr"><span>Importi</span><div class="imp"><label>iniziale<input id="capL" type="number" inputmode="numeric" min="0" step="5000" value="100000"></label><label id="capMl">mensile<input id="capM" type="number" inputmode="numeric" min="0" step="500" value="2000"></label></div></div>
   <div class="fr"><span>Tasse</span><div class="seg" id="tax"><button data-v="1" class="on">italiane</button><button data-v="0">senza</button></div></div>
   <div class="fr"><span>Orizzonte</span><div class="seg" id="oriz"><button data-v="10" class="on">10 anni</button><button data-v="20">20 anni</button></div></div>
   <div class="fr"><span>Periodi</span><div class="seg" id="vista"><button data-v="tutte" class="on">storia</button><button data-v="dal2000">dal 2000</button></div></div>
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.23 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.25 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -1795,10 +1795,10 @@ function componenti(){
   CR.forEach((e,i)=>metti(righe[i],e.c,LO,HI,e.ms,e.tot,e.ms,1,tipC(e)));
   metti(righe[CR.length],R.c,LR,HR,R.ms,R.tot,R.ms,1,tipR());
   // Numeri: stesse colonne per tutte le allocazioni a confronto
-  let g=`<div class="c3" style="grid-template-columns:40px repeat(${U.length},1fr) 52px"><span></span>`+U.map(([k,,col,s])=>`<span class="h" style="color:${TXT[col]||col}">${k==="azioni"?AZC().slice(0,2):s}</span>`).join("")+`<span class="h">vs ${AZC()}</span>`;
+  let g=`<div class="c3" style="grid-template-columns:40px repeat(${U.length},1fr) 52px"><span></span>`+U.map(([k,,col,s])=>`<span class="h" style="color:${TXT[col]||col}">${k==="azioni"?"Az":s}</span>`).join("")+`<span class="h">vs ${AZC()}</span>`;
   for(const e of CR)g+=`<span class="an" data-t="${tipC(e)}">${e.anno}</span>`+U.map(([k])=>e.p[k]>1e-9?`<span class="pil ${tono2(e.c[k],.5)}">${fsd(e.c[k])}</span>`:`<span class="pil n0">—</span>`).join("")+`<span class="pil ${tono2(e.tot-e.ms,.5)}">${fsd(e.tot-e.ms)}</span>`;
   g+=`<span class="sep"></span><span class="an" style="font-size:11.5px;line-height:1.15" data-t="${tipR()}">resto<br>l'anno</span>`+U.map(([k])=>CR.some(e=>e.p[k]>1e-9)?`<span class="pil ${tono2(R.c[k],.05)}">${fsd(R.c[k],1)}</span>`:`<span class="pil n0">—</span>`).join("")+`<span class="pil ${tono2(R.tot-R.ms,.05)}">${fsd(R.tot-R.ms,1)}</span></div>`;
-  document.getElementById("ccn").innerHTML=g+`<div class="nota" style="margin-top:10px">Crisi: punti dal picco al minimo delle azioni. Resto: punti l'anno nei mesi fuori dai bear market. ${U.map(([k,,,s])=>(k==="azioni"?AZC().slice(0,2):s)+" "+CCN[k]().toLowerCase().replace("msci","MSCI").replace("s&p","S&P")).join(", ")}.</div>`;
+  document.getElementById("ccn").innerHTML=g+`<div class="nota" style="margin-top:10px">Crisi: punti dal picco al minimo delle azioni. Resto: punti l'anno nei mesi fuori dai bear market. ${U.map(([k,,,s])=>(k==="azioni"?"Az":s)+" "+CCN[k]().toLowerCase().replace("msci","MSCI").replace("s&p","S&P")).join(", ")}.</div>`;
   const nc=document.getElementById("ncc"),tx=`${nome(S.w)} dal picco delle azioni al minimo, coi suoi segnali: punti guadagnati o persi da ogni componente, a sinistra dello zero chi ha perso, a destra chi ha guadagnato. Dietro, in grigio, la caduta dell'${AZN()}. Prima delle tasse. Tocca una barra.`;if(nc.textContent!==tx)nc.textContent=tx;
 }
 /* numero che scorre dal valore vecchio al nuovo (0,45 s), segno + davanti se piu=true */
@@ -2796,7 +2796,7 @@ tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.23";
+const VNUM="m0.25";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

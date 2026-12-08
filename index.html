@@ -199,6 +199,8 @@ box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;z-index:30}
 #dvs.dvs b{white-space:normal;line-height:1.2;display:flex;align-items:center;gap:0}#dvs.dvs b .sq{flex:none}#dvs.dvs b small{display:inline;font-weight:400;color:var(--nota);font-size:12.5px;opacity:1;margin-left:4px;white-space:nowrap}
 .ass.dvs{grid-template-columns:minmax(0,1fr) auto}
 .dvs .tot{border-top:1px solid var(--fil);padding-top:8px}
+/* m0.23: pastiglie un poco piu' strette, cosi' Trend following sta su una riga */
+#dvs .a2p{gap:4px}#dvs .a2p .pil{min-width:54px}#dvh{gap:4px;font-size:10.5px}#dvh span{width:54px}#dvs b .sq{margin-right:6px}
 </style>
 <style>
 .seg.mini{display:inline-flex;margin:0;gap:14px}.seg.mini button{padding:3px 0 4px;font-size:13px}
@@ -530,7 +532,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Periodi</span><div class="seg" id="vista"><button data-v="tutte" class="on">storia</button><button data-v="dal2000">dal 2000</button></div></div>
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.22 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.23 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -2775,7 +2777,7 @@ function divers(){
   const pil=(n,[v,s,d,t])=>isFinite(v)?`<span class="pil ${v>s?"v":v<-s?"r":"n0"}" data-t="${TIP(n+" · "+t,[[mS?"contributo":"scarto",fs(v,d)+(t==="drawdown"?" punti":"")]],null,mS?"contributo medio su tutti gli ordini dei pezzi":"80% "+AZC()+" + 20% contro l'"+az)}">${fs(v,d)}</span>`:`<span class="pil n0">—</span>`;
   const bp=(n,b)=>{const c=b.m>=10?"v":b.m>=3?"g":"r",t=TIP(n+" nei bear market",[["ha protetto molto",b.molto],["poco",b.poco],["niente",b.niente]],null,`su ${b.n} bear market con dati; in media ${fs(b.m,1)} punti di perdita in meno`);
     return `<span class="pil n0" style="min-width:96px;white-space:nowrap" data-t="${t}">${b.n?Math.round(100*b.p/b.n):0}% <span style="font-weight:500;opacity:.7;font-size:11.5px">(${b.p}/${b.n})</span></span><span class="pil ${c}" style="min-width:84px;white-space:nowrap" data-t="${t}">${fs(b.m,1)} pt</span>`;};
-  const riga=(x,n,q,v,b)=>`<div><b><span class="sq" style="background:${DVCOL[x]}"></span>${n}${q>1?` <small>${q}</small>`:""}</b></div><div class="a2p">${p==="B"?bp(n,b):tre(v).map(z=>pil(n,z)).join("")}</div>`;
+  const riga=(x,n,q,v,b)=>`<div><b><span class="sq" style="background:${DVCOL[x]}"></span>${n}</b></div><div class="a2p">${p==="B"?bp(n,b):tre(v).map(z=>pil(n,z)).join("")}</div>`;
   document.getElementById("dvh").innerHTML=p==="B"?`<span style="width:96px">Ha protetto</span><span style="width:84px">In media</span>`:"<span>CAGR</span><span>Drawdown</span><span>CAGR/DD</span>";
   let h="";
   if(str){const R=dvStrategia(w);for(const x of DVK){const c=R.comp[x];if(c)h+=riga(x,c.nome,c.q,c.sh,c.bear);}
@@ -2788,12 +2790,13 @@ function divers(){
     :(mS?`La ${nm} non ha pezzi da scomporre: ecco l'effetto generale di ciascun diversificatore. `:"")+(p==="B"?`Il 20% di ogni diversificatore al posto dell'${az} nei 25 bear market dal 1872; i segnali contro le stesse quote senza. Fra parentesi i bear coi dati.`
       :`Il 20% di ogni diversificatore al posto dell'${az} (i segnali contro le stesse quote senza): scarto medio dei periodi di ${S.h} anni${p==="D"?" partiti dal 2000":""}.`);
 }
+/* m0.23 (utente 08/12): tolta la quota a destra del nome dei pezzi, cosi' Trend following non va a capo */
 
 tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.22";
+const VNUM="m0.23";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

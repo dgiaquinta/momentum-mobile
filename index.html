@@ -522,7 +522,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Periodi</span><div class="seg" id="vista"><button data-v="tutte" class="on">storia</button><button data-v="dal2000">dal 2000</button></div></div>
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.20 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.21 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -2561,7 +2561,10 @@ function ranghi(){return {};}            // il rango: se ne riparla (utente)
 var AZM="sp";   // var: azionario() gira gia' nell'avvio di Tinky, prima di questa riga
 function azionario(){if(!PMC)PMC=new Map();if((AZM||"sp")===S.az)return;AZM=S.az;MOT.R.usd=ENG.colonne(ENG.variante(S.az,"usd"));MOT.R.eur=ENG.colonne(ENG.variante(S.az,"eur"));
   for(const C of [DLC,QBC,PCC,MCC,DVC,DBC,BCC,RCC])for(const k in C)delete C[k];}
-function scegli(w){S.prev={...S.w};S.w=ENG.dec(ENG.enc(w));tutto();}
+/* m0.21 (utente): la scelta dei segnali dell'oro e delle commodities resta anche a quota zero (la strategia a quota zero non
+   puo' averli: ENG.enc li spegne); quando la quota torna sopra zero il segnale torna com'era stato scelto */
+var VUOLE={G:1,C:0};
+function scegli(w){if(!w.mix&&!w.pur){if(w.oro>0)VUOLE.G=w.G?1:0;if((w.com||0)>0)VUOLE.C=w.C?1:0;}S.prev={...S.w};S.w=ENG.dec(ENG.enc(w));tutto();}
 // assi dei box plot comuni a tutto quello che si puo' scegliere qui: preset, benchmark e allocazioni del confronto
 function assiComuni(k){const m=maschera(S.h),Z=[...ENG.PRESET.map(p=>p[1]),...(S.lista||[]),S.w,SP0,{tf:0,oro:0,bond:0,cash:0,mix:40}].map(w=>st(dati(w),S.h,m));
   for(const z of Z)z.O=z.I.map((v,i)=>v/Math.abs(Math.min(z.D[i],-.01)));
@@ -2587,7 +2590,7 @@ function pesi(){
   document.getElementById("pesi").innerHTML="";document.getElementById("pesiA").innerHTML="";
   document.getElementById("stepB").innerHTML=`<div class="lng"><i class="pl" style="left:calc(3px + ${T} * (100% - 6px)/3)"></i>${["Diversificatori","Azionario","Segnali"].map((n,i)=>`<button data-tab="${i}" class="${i===T?"on":""}">${n}</button>`).join("")}</div>`+
     (T===0?`<div class="stp stp5">${D.map(col).join("")}</div>`:T===1?`<div class="stp stp3">${A.map(col).join("")}</div>`:
-     `<div style="margin-top:8px">${G.map(([s,n,c,d,ok])=>`<div class="msr" style="--ac:${c}"><i class="dt" style="background:${c}"></i><span class="no">${n}<small>${d}</small></span><button class="msw${w[s]&&ok?" on":""}" data-sg="${s}" ${ok&&!bm?"":"disabled"} aria-label="segnale ${n}"></button></div>`).join("")}</div>`);
+     `<div style="margin-top:8px">${G.map(([s,n,c,d,ok])=>`<div class="msr" style="--ac:${c}"><i class="dt" style="background:${c}"></i><span class="no">${n}<small>${d}</small></span><button class="msw${(ok?w[s]:(s==="G"?VUOLE.G:s==="C"?VUOLE.C:w[s]))?" on":""}" data-sg="${s}" ${ok&&!bm?"":"disabled"} aria-label="segnale ${n}"></button></div>`).join("")}</div>`);
   const cn=document.getElementById("cnuv");cn.classList.toggle("fisso",S.var==="C");cn.style.top=(document.querySelector(".banda").offsetHeight)+"px";
   testata();
   // preset: i profili della dashboard, poi i due benchmark
@@ -2602,7 +2605,8 @@ function pesi(){
 document.getElementById("stepB").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.tab!=null){S.tab=+b.dataset.tab;pesi();return;}
   const w={...S.w,mix:0,pur:0},somma=DIVK.reduce((a,k)=>a+(w[k]||0),0);
-  if(b.dataset.k){const k=b.dataset.k,p=k==="pav"?10:5,tt=DIVK.includes(k)?Math.min(30,(w[k]||0)+70-somma):k==="pav"?50:30;w[k]=Math.max(0,Math.min(tt,(w[k]||0)+p*+b.dataset.d));}
+  if(b.dataset.k){const k=b.dataset.k,p=k==="pav"?10:5,tt=DIVK.includes(k)?Math.min(30,(w[k]||0)+70-somma):k==="pav"?50:30;w[k]=Math.max(0,Math.min(tt,(w[k]||0)+p*+b.dataset.d));
+    if(k==="oro"&&w.oro>0)w.G=VUOLE.G;if(k==="com"&&w.com>0)w.C=VUOLE.C;}
   else if(b.dataset.sg)w[b.dataset.sg]=w[b.dataset.sg]?0:1;
   scegli(w);});
 /* m0.14 (utente, anteprime/testata_v2.html variante 2): la testata. In cima due barre, da investiti e in difesa, ciascuna con
@@ -2724,7 +2728,7 @@ tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.20";
+const VNUM="m0.21";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

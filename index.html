@@ -190,6 +190,15 @@ box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;z-index:30}
 .banda .k>div:nth-child(3){width:auto;align-items:flex-end}   /* lo Sharpe con la sua pastiglia: piu' largo del Rango */
 .vc{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;color:var(--blu);text-decoration:none}
 .ph{font-size:13.5px;color:var(--nota);padding:6px 0}
+/* m0.22: Cosa fa ogni diversificatore, interruttore Strategia/Generale sulla riga delle linguette */
+.rgs{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 4px}
+.rgs .seg{margin:0!important;flex:1 1 auto;min-width:0;gap:12px;flex-wrap:nowrap!important;white-space:nowrap}.rgs .seg button{white-space:nowrap}
+.tgl{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--nota);padding:0;cursor:pointer;white-space:nowrap;transition:color .25s}
+.tgl i{position:relative;width:34px;height:20px;border-radius:999px;background:rgba(140,140,140,.35);transition:background .25s}.tgl i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,.7,.2,1)}
+.tgl.on{color:var(--blu)}.tgl.on i{background:var(--blu)}.tgl.on i::after{transform:translateX(14px)}
+#dvs.dvs b{white-space:normal;line-height:1.2;display:flex;align-items:center;gap:0}#dvs.dvs b .sq{flex:none}#dvs.dvs b small{display:inline;font-weight:400;color:var(--nota);font-size:12.5px;opacity:1;margin-left:4px;white-space:nowrap}
+.ass.dvs{grid-template-columns:minmax(0,1fr) auto}
+.dvs .tot{border-top:1px solid var(--fil);padding-top:8px}
 </style>
 <style>
 .seg.mini{display:inline-flex;margin:0;gap:14px}.seg.mini button{padding:3px 0 4px;font-size:13px}
@@ -456,8 +465,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
 
 <div class="carta" id="cdiv">
   <h5>Cosa fa ogni diversificatore</h5>
-  <div class="nota" id="ndiv" style="margin-bottom:6px"></div>
-  <div class="seg" id="dvv"><button data-v="S" class="on">Storia</button><button data-v="D">Dal 2000</button><button data-v="B">Nei bear market</button></div>
+  <div class="rgs"><div class="seg" id="dvv"><button data-v="S" class="on">Storia</button><button data-v="D">Dal 2000</button><button data-v="B">Bear</button></div><button class="tgl on" id="dvm" aria-label="Strategia o generale"><span>Strategia</span><i></i></button></div>
   <div class="a2h" id="dvh"></div>
   <div class="ass dvs" id="dvs"></div>
   <div class="nota" style="margin-top:10px" id="dvf"></div>
@@ -522,7 +530,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Periodi</span><div class="seg" id="vista"><button data-v="tutte" class="on">storia</button><button data-v="dal2000">dal 2000</button></div></div>
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.21 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.22 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -2431,6 +2439,7 @@ document.querySelectorAll("#ccv button").forEach(b=>b.onclick=()=>{if((S.ccv||"b
   const w=document.getElementById("ccw"),da=w.querySelector(".cv:not(.via)"),a=document.getElementById(b.dataset.v==="b"?"ccb":"ccn");
   w.style.height=w.offsetHeight+"px";da.classList.add("via");a.classList.remove("via");w.offsetHeight;w.style.height=a.offsetHeight+"px";clearTimeout(w._t);w._t=setTimeout(()=>{w.style.height="";},380);});
 document.querySelectorAll("#dvv button").forEach(b=>b.onclick=()=>{S.dvv=b.dataset.v;segOn("dvv",b.dataset.v);divers();});
+document.getElementById("dvm").onclick=()=>{S.dvm=(S.dvm||"s")==="s"?"g":"s";divers();};
 document.getElementById("ipiu").onclick=()=>{const b=document.getElementById("ipiu"),on=!b.classList.contains("on");b.classList.toggle("on",on);b.setAttribute("aria-expanded",on);document.getElementById("iapr").classList.toggle("on",on);if(on){riq(maschera(S.h,null,0));percorso();}};
 /* menu che si espandono (utente): tutti come il primo riquadro, l'altezza scorre in 0,35 s; chiudendo si richiude e poi sparisce */
 const EXP={duration:350,easing:"cubic-bezier(.3,.7,.2,1)"};
@@ -2723,12 +2732,68 @@ function nuvola(){
     `<span class="ic"><i style="display:block;width:13px;height:13px;border-radius:3px;background:linear-gradient(135deg,var(--nuv),color-mix(in srgb,var(--nuv) 45%,transparent) 55%,color-mix(in srgb,var(--nuv) 8%,transparent))"></i></span><span>${cv.length?`${ntot>=1e6?(ntot/1e6).toLocaleString("it-IT",{maximumFractionDigits:2})+" milioni di":Math.round(ntot/1e3)+" mila"} strategie: ${(S.tema==="dark"||(S.tema!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))?"chiaro":"scuro"} = più fitta`:F0==="attesa"?"nuvola in caricamento…":F0==="manca"?"la nuvola di questa variante non è ancora calcolata":F?"nuvola: non c'è per il dal 2000":"nuvola nascosta: c'è solo col PAC 100.000 + 2.000 al mese o col PIC 100.000, con le tasse"}</span>`;
   document.getElementById("cnota").innerHTML=`Medie di ${n} periodi di ${S.h} anni, in ${S.val==="eur"?"euro":"dollari"} di oggi: rendimento dopo le tasse, drawdown lordo.`;
 }
+/* m0.22 (utente 08/12, anteprime/diversificatori_v4.html forma b): "Cosa fa ogni diversificatore" con l'interruttore
+   Strategia/Generale sulla riga delle linguette Storia, Dal 2000, Bear. Strategia: contributo di Shapley di ogni pezzo della
+   strategia scelta (CAGR, drawdown, CAGR/DD; nei bear Shapley episodio per episodio, contati solo i bear coi dati del pezzo),
+   esatto su tutti i 2^n sottoinsiemi, piu' il totale contro l'S&P 500. Generale: ogni diversificatore al 20% al posto
+   dell'S&P 500, i segnali contro le stesse quote senza. Tutto col motore della dashboard (ENG.dati, ENG.bear), per
+   orizzonte, azionario, valuta, capitale, tasse e ribilanciamento scelti */
+const DVK=["S","tf","oro","G","com","C","bond","cash","fat","set","pav"];
+const DVN={tf:"Trend following",oro:"Oro",com:"Commodities",bond:"Treasury",cash:"T-bill",fat:"Fattori",set:"Difensivi",pav:"Pavimento",S:"Segnale azionario",G:"Segnale oro",C:"Segnale commodities"};
+const DVCOL={tf:"#E24B4A",oro:"#EF9F27",com:"#B07A55",bond:"#5FB28C",cash:"#BFE8D4",fat:"#85B7EB",set:"#A493D6",pav:"#174F8F",S:"#0A87C8",G:"#C9821F",C:"#8E5B38"};
+const DVX=new Map();
+function dvCtx(){return [S.h,S.az,S.val,S.cap,S.L,S.M,S.tasse,S.modo].join("|");}
+function dvMet(w){const d=ENG.dati(w),I=d["i"+S.h],D=d["d"+S.h],P=DATI.meta.partenze[S.h],m00=P.map(p=>+p.slice(0,4)>=2000),SP={tf:0,oro:0,bond:0,cash:0,pur:1};
+  const b=ENG.bear(w),bs=ENG.bear(SP),I0=I.filter((_,k)=>m00[k]),D0=D.filter((_,k)=>m00[k]),irr=media(I),dd=media(D),irr00=I0.length?media(I0):NaN,dd00=D0.length?media(D0):NaN;
+  return {irr,dd,cal:irr/Math.abs(dd),irr00,dd00,cal00:irr00/Math.abs(dd00),ep:b.map((e,k)=>e.port-bs[k].r.az)};}
+const DVQ=["irr","dd","cal","irr00","dd00","cal00"];
+function dvOk(k){const M={tf:MOT.tf,oro:MOT.oro,com:MOT.com,fat:MOT.fac,set:MOT.set,G:MOT.oro,C:MOT.com}[k],ix=m=>MOT.mesi.indexOf(m);
+  return BEC.map(([a,b])=>{if(!M)return true;for(let t=ix(a);t<=ix(b);t++)if(!(M[t]>0))return false;return true;});}
+function dvRias(ep,ok){const v=ep.filter((_,k)=>ok[k]);return {n:v.length,p:v.filter(x=>x>=3).length,m:v.length?media(v):0,molto:v.filter(x=>x>=10).length,poco:v.filter(x=>x>=3&&x<10).length,niente:v.filter(x=>x<3).length};}
+function dvGenerale(){const k="G#"+dvCtx();if(DVX.has(k))return DVX.get(k);
+  const sp=dvMet({tf:0,oro:0,bond:0,cash:0,pur:1}),G={};
+  for(const [x,w,rif] of [["tf",{tf:20}],["oro",{oro:20}],["com",{com:20}],["bond",{bond:20}],["cash",{cash:20}],["fat",{fat:20}],["set",{set:20}],["S",{S:1}],["G",{oro:20,G:1},{oro:20}],["C",{com:20,C:1},{com:20}]]){
+    const m=dvMet(w),r=rif?dvMet(rif):sp,d={};DVQ.forEach(q=>d[q]=m[q]-r[q]);G[x]={nome:DVN[x],d,bear:dvRias(m.ep.map((v,i)=>v-(rif?r.ep[i]:0)),dvOk(x))};}
+  DVX.set(k,G);return G;}
+function dvStrategia(w0){w0=ENG.norm(w0);const k="S#"+ENG.chiave(w0)+"#"+dvCtx();if(DVX.has(k))return DVX.get(k);
+  const comp=DVK.filter(x=>w0[x]),n=comp.length,V=[];
+  const cw=mask=>{const w={tf:0,oro:0,com:0,bond:0,cash:0,fat:0,set:0,pav:0,S:0,G:0,C:0};comp.forEach((x,i)=>{if(mask>>i&1)w[x]=w0[x];});if(!w.S)w.pav=0;if(!w.oro)w.G=0;if(!w.com)w.C=0;
+    if(!w.tf&&!w.oro&&!w.com&&!w.bond&&!w.cash&&!w.fat&&!w.set&&!w.S)w.pur=1;return w;};
+  for(let mask=0;mask<(1<<n);mask++)V[mask]=dvMet(cw(mask));
+  const fat=[1];for(let i=1;i<=n;i++)fat.push(fat[i-1]*i);const bits=m=>{let c=0;while(m){c+=m&1;m>>=1;}return c;},tutto=(1<<n)-1,NB=V[0].ep.length;
+  const R={tot:{},comp:{}};DVQ.forEach(q=>R.tot[q]=V[tutto][q]-V[0][q]);R.tot.bear=dvRias(V[tutto].ep,BEC.map(()=>true));
+  comp.forEach((x,i)=>{const sh={},ep=new Array(NB).fill(0);DVQ.forEach(q=>sh[q]=0);
+    for(let mask=0;mask<(1<<n);mask++){if(mask>>i&1)continue;const sz=bits(mask),wt=fat[sz]*fat[n-sz-1]/fat[n],a=V[mask|1<<i],b=V[mask];
+      DVQ.forEach(q=>{sh[q]+=wt*(a[q]-b[q]);});for(let e=0;e<NB;e++)ep[e]+=wt*(a.ep[e]-b.ep[e]);}
+    R.comp[x]={nome:DVN[x],q:w0[x],sh,bear:dvRias(ep,dvOk(x))};});
+  if(DVX.size>40)DVX.delete(DVX.keys().next().value);DVX.set(k,R);return R;}
+function dvFissa(){}
+function divers(){
+  const p=S.dvv||"S",mS=(S.dvm||"s")==="s",w=S.w,pura=w.mix||w.pur,str=mS&&!pura,nm=ENG.nome(w),az=AZN();
+  const tg=document.getElementById("dvm");if(tg){tg.classList.toggle("on",mS);tg.querySelector("span").textContent=mS?"Strategia":"Generale";}
+  const tre=x=>p==="S"?[[x.irr,.05,2,"CAGR"],[x.dd,.5,1,"drawdown"],[x.cal,.01,2,"CAGR/DD"]]:[[x.irr00,.05,2,"CAGR"],[x.dd00,.5,1,"drawdown"],[x.cal00,.01,2,"CAGR/DD"]];
+  const pil=(n,[v,s,d,t])=>isFinite(v)?`<span class="pil ${v>s?"v":v<-s?"r":"n0"}" data-t="${TIP(n+" · "+t,[[mS?"contributo":"scarto",fs(v,d)+(t==="drawdown"?" punti":"")]],null,mS?"contributo medio su tutti gli ordini dei pezzi":"80% "+AZC()+" + 20% contro l'"+az)}">${fs(v,d)}</span>`:`<span class="pil n0">—</span>`;
+  const bp=(n,b)=>{const c=b.m>=10?"v":b.m>=3?"g":"r",t=TIP(n+" nei bear market",[["ha protetto molto",b.molto],["poco",b.poco],["niente",b.niente]],null,`su ${b.n} bear market con dati; in media ${fs(b.m,1)} punti di perdita in meno`);
+    return `<span class="pil n0" style="min-width:96px;white-space:nowrap" data-t="${t}">${b.n?Math.round(100*b.p/b.n):0}% <span style="font-weight:500;opacity:.7;font-size:11.5px">(${b.p}/${b.n})</span></span><span class="pil ${c}" style="min-width:84px;white-space:nowrap" data-t="${t}">${fs(b.m,1)} pt</span>`;};
+  const riga=(x,n,q,v,b)=>`<div><b><span class="sq" style="background:${DVCOL[x]}"></span>${n}${q>1?` <small>${q}</small>`:""}</b></div><div class="a2p">${p==="B"?bp(n,b):tre(v).map(z=>pil(n,z)).join("")}</div>`;
+  document.getElementById("dvh").innerHTML=p==="B"?`<span style="width:96px">Ha protetto</span><span style="width:84px">In media</span>`:"<span>CAGR</span><span>Drawdown</span><span>CAGR/DD</span>";
+  let h="";
+  if(str){const R=dvStrategia(w);for(const x of DVK){const c=R.comp[x];if(c)h+=riga(x,c.nome,c.q,c.sh,c.bear);}
+    h+=`<div class="tot"><b>Totale ${nm}</b></div><div class="a2p tot">${p==="B"?bp("Totale "+nm,R.tot.bear):tre(R.tot).map(z=>pil("Totale "+nm,z)).join("")}</div>`;}
+  else{const G=dvGenerale();for(const x of DVK){const g=G[x];if(g)h+=riga(x,g.nome,0,g.d,g.bear);}}
+  document.getElementById("dvs").innerHTML=h;
+  const per=p==="D"?"nei periodi di "+S.h+" anni partiti dal 2000":"su tutta la storia";
+  document.getElementById("dvf").innerHTML=str?(p==="B"?`Quanta perdita in meno dell'${az} porta ogni pezzo della ${nm} nei bear market dal 1872 (contributo medio, episodio per episodio; ha protetto = almeno 3 punti). Fra parentesi i bear coi dati del pezzo.`
+      :`Quanto porta ogni pezzo della ${nm} rispetto all'${az}, ${per} (contributo medio su tutti gli ordini: sommano al totale).`)
+    :(mS?`La ${nm} non ha pezzi da scomporre: ecco l'effetto generale di ciascun diversificatore. `:"")+(p==="B"?`Il 20% di ogni diversificatore al posto dell'${az} nei 25 bear market dal 1872; i segnali contro le stesse quote senza. Fra parentesi i bear coi dati.`
+      :`Il 20% di ogni diversificatore al posto dell'${az} (i segnali contro le stesse quote senza): scarto medio dei periodi di ${S.h} anni${p==="D"?" partiti dal 2000":""}.`);
+}
 
 tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.21";
+const VNUM="m0.22";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

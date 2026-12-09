@@ -205,58 +205,6 @@ box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;z-index:30}
 .tmh{font-size:10.5px;color:var(--nota);text-align:center;font-weight:600;line-height:1.15}
 .tml{font-size:13.5px;line-height:1.2}
 #dvs .a2p{gap:4px}#dvs .a2p .pil{min-width:54px}#dvh{gap:4px;font-size:10.5px}#dvh span{width:54px}#dvs b .sq{margin-right:6px}
-
-/* m0.34: tre pagine; Studio e' la testata con main, Info e Live due sezioni accanto: se ne vede una (html[data-pag]) */
-.pag{display:none}
-html[data-pag="info"] #pgInfo,html[data-pag="live"] #pgLive{display:block}
-html[data-pag="info"] .banda,html[data-pag="info"] main,html[data-pag="live"] .banda,html[data-pag="live"] main{display:none}
-.ptst{position:sticky;top:0;z-index:5;background:var(--carta);border-bottom:1px solid var(--fil);padding:12px 16px 10px;box-shadow:0 4px 14px rgba(16,24,40,.05)}
-.webapp .ptst{padding-top:22px}
-.ptst>div{max-width:448px;margin:0 auto}
-.ptst b{display:block;font-size:19px;font-weight:600;line-height:1.2}
-.ptst small{display:block;font-size:12.5px;color:var(--nota);font-weight:500;margin-top:1px}
-.pgc{max-width:480px;margin:0 auto;padding:12px 16px 48px}
-.pgc>.carta:first-child{margin-top:4px}
-.ip{margin:0;font-size:14px;line-height:1.5}
-.ili{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--fil);font-size:13.5px;line-height:1.4}
-.ili:first-of-type{border-top:0}.ili span{color:var(--nota)}
-.isth{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.isth h5{margin:0}
-.ibt{border:1.5px solid var(--blu);color:var(--blu);background:transparent;border-radius:999px;padding:4px 12px;font-family:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;transition:background .25s,color .25s}
-.ibt.on{background:var(--blu);color:#fff}
-.ist .tsl{margin:12px 0 4px}.ist .barra{margin-top:0}
-.inum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--fil)}
-.inum span,.ll{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;opacity:.7;font-weight:600}
-.inum b{font-size:18px;font-weight:600}
-.idue{display:flex;gap:8px;margin-top:12px}.idue .ibt{flex:1;padding:7px 10px;font-size:13px}
-.inota{margin:10px 4px 0}
-/* Live (bozza) */
-:root{--ara:#C05F17}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ara:#F0A060}}
-:root[data-theme="dark"]{--ara:#F0A060}
-.lst{display:flex;align-items:center;gap:10px;margin:6px 0 8px}.lst .pil{font-size:16px;padding:3px 14px}.lda{font-size:13.5px;color:var(--nota);font-weight:600}
-.lr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--fil);font-size:14px}
-.lr>span:first-child{color:var(--nota);font-weight:600}
-.lgg{position:relative;height:8px;border-radius:999px;background:linear-gradient(90deg,rgba(232,131,58,.28),rgba(27,175,122,.28));margin:12px 0 4px}
-.lgs{position:absolute;top:-4px;width:2px;height:16px;margin-left:-1px;background:#E8833A;border-radius:2px}
-.lgp{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--blu);box-shadow:0 0 0 3px var(--carta)}
-.lgl{position:relative;height:18px;font-size:11.5px;color:var(--ara);font-weight:600}.lgl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.lpi{font-size:13px;color:var(--nota);margin:8px 0 0;line-height:1.45}
-.ist .lpi{margin-top:10px}
-/* la barra in basso: sopra la pagina, sotto il velo delle impostazioni (3) e il tour; scende scorrendo in giu'.
-   m0.36 (utente, anteprime/barra/barra_v1.html: "proviamo la 7"): una capsula fluttuante 300x52 staccata dal fondo, con
-   l'ombra: 22 px sopra il fondo con l'app installata (inset 34 - 12), 10 in Safari. Il contenitore lascia passare i tocchi:
-   accanto alla capsula si tocca la pagina. Prima (m0.35) una riga di 34 px a tutta larghezza */
-:root{--nbh:52px;--nbp:max(10px,calc(env(safe-area-inset-bottom) - 12px))}
-body{padding-bottom:calc(var(--nbh) + var(--nbp) + 12px)}
-.nbar{position:fixed;left:0;right:0;bottom:0;z-index:2;padding-bottom:var(--nbp);pointer-events:none;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
-html.nbvia .nbar{transform:translateY(calc(100% + 24px))}
-.nbi{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:min(300px,calc(100% - 24px));box-sizing:border-box;margin:0 auto;height:var(--nbh);pointer-events:auto;border-radius:999px;border:1px solid var(--fil);background:color-mix(in srgb,var(--carta) 90%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(16px);backdrop-filter:saturate(1.8) blur(16px);box-shadow:0 8px 24px rgba(16,24,40,.14),0 1px 2px rgba(16,24,40,.06)}
-.nbi button{position:relative;z-index:1;border:0;background:none;padding:0;font-family:inherit;font-size:13.5px;font-weight:600;line-height:16px;color:var(--nota);display:flex;align-items:center;justify-content:center;gap:7px;transition:color .25s}
-.nbi button svg{display:block;flex:none}
-.nbi button.on{color:var(--bT)}
-.npl{position:absolute;top:5px;left:calc(var(--i,1)*100%/3 + 100%/6 - 46px);width:92px;height:40px;border-radius:999px;background:var(--blut);transition:left .35s cubic-bezier(.3,.7,.2,1)}
-html:not(.nbvia) .nuova{bottom:calc(var(--nbh) + var(--nbp) + 12px)}
-@media (prefers-reduced-motion:reduce){.nbar,.npl{transition:none}}
 </style>
 <style>
 .seg.mini{display:inline-flex;margin:0;gap:14px}.seg.mini button{padding:3px 0 4px;font-size:13px}
@@ -574,9 +522,6 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
 
 <div class="disc" id="disc"></div>
 </main>
-<section class="pag" id="pgInfo" aria-label="Info"><div class="ptst"><div><b>Info</b><small>il progetto e tre strategie</small></div></div><div class="pgc"></div></section>
-<section class="pag" id="pgLive" aria-label="Live"><div class="ptst"><div><b>Live</b><small>bozza, dati di fine maggio 2026</small></div></div><div class="pgc"></div></section>
-<nav class="nbar" id="nbar" aria-label="Pagine"><div class="nbi"><i class="npl"></i><button data-p="info"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>Info</span></button><button data-p="studio" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 14.5l3.5-4 3 2.5 4.5-6"/></svg><span>Studio</span></button><button data-p="live"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg><span>Live</span></button></div></nav>
 <div id="tip"></div>
 <div id="tourvelo"></div><div id="tourhl"></div><div id="tourbox"></div><div id="gloss"></div>
 <div id="velo"></div>
@@ -592,7 +537,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.36 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.33 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -2755,8 +2700,7 @@ function testata(){const el=document.querySelector(".banda .r2>div:first-child")
   else if(lg)lg.remove();}
 {const banda=document.querySelector(".banda");let y0=0;
   banda.addEventListener("click",e=>{if(e.target.closest(".tlg")){TS.ap=!TS.ap;y0=scrollY;testata();return;}if(e.target.closest("[data-tb]")){TS.m=1-TS.m;testata();}});
-  addEventListener("scroll",()=>{if(window.PAG&&PAG!=="studio")return;   // m0.34: su Info e Live la testata non c'e'
-    const y=scrollY,su=TS.su?y>20:y>80;if(su!==!!TS.su){TS.su=su?1:0;TS.ap=0;testata();return;}
+  addEventListener("scroll",()=>{const y=scrollY,su=TS.su?y>20:y>80;if(su!==!!TS.su){TS.su=su?1:0;TS.ap=0;testata();return;}
     if(TS.ap&&Math.abs(y-y0)>120){TS.ap=0;testata();}},{passive:true});}
 // impostazioni: capitale (PAC o PIC), importi e tasse
 document.querySelectorAll("#cap button").forEach(b=>b.onclick=()=>{S.cap=b.dataset.v;segOn("cap",S.cap);document.getElementById("capMl").classList.toggle("via",S.cap==="pic");tutto();});
@@ -2933,91 +2877,11 @@ function mmSalva(){try{const o={};MMK.forEach(k=>o[k]=S[k]);if(S.cq!==CQO(S.h))o
   ["click","change"].forEach(t=>document.addEventListener(t,()=>setTimeout(mmSalva,0),true));
   document.addEventListener("visibilitychange",()=>{if(document.hidden)mmSalva();});addEventListener("pagehide",mmSalva);})();
 
-/* ---- m0.34 (09/12/2026, utente, anteprime/navigazione/navigazione_v1.html: "direi di iniziare con la barra in basso, poi
-   decidiamo che fare con le due pagine nuove"): tre pagine, Info · Studio · Live, e una barra in basso che scende scorrendo in
-   giu' e torna scorrendo in su (e in fondo alla pagina). Studio e' la pagina di sempre (testata e main), Info e Live due
-   sezioni accanto: se ne vede una sola (html[data-pag]). Ogni pagina tiene il suo punto; si riapre l'ultima (mm_pag) o quella
-   del link (#info, #live). Info e Live sono le bozze dell'anteprima, da decidere coll'utente. */
-var PAG="studio";
-const PAGINE=["info","studio","live"],PY={info:0,studio:0,live:0},NMOTO=!matchMedia("(prefers-reduced-motion: reduce)").matches;
-let YNAV=0;
-function barraNav(){const n=document.getElementById("nbar");n.querySelector(".nbi").style.setProperty("--i",PAGINE.indexOf(PAG));
-  n.querySelectorAll("button[data-p]").forEach(b=>{const on=b.dataset.p===PAG;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
-const nbVia=v=>document.documentElement.classList.toggle("nbvia",!!v);
-function pagina(p,anim=true){if(!PAGINE.includes(p))p="studio";
-  if(p===PAG){if(anim)scrollTo({top:0,behavior:NMOTO?"smooth":"auto"});return;}   // la pagina in uso: si torna in cima
-  const da=PAGINE.indexOf(PAG);PY[PAG]=scrollY;PAG=p;document.getElementById("tip").style.display="none";
-  if(p==="info")paginaInfo();else if(p==="live")paginaLive();
-  document.documentElement.dataset.pag=p;
-  if(p==="studio"){dispatchEvent(new Event("resize"));testata();}   // linguette, pastiglie e testata si rimisurano visibili
-  scrollTo(0,PY[p]);YNAV=scrollY;nbVia(false);barraNav();
-  try{localStorage.setItem("mm_pag",p);}catch(e){}
-  if(anim&&NMOTO){const el=p==="studio"?document.querySelector("main"):document.querySelector(`#pg${p==="info"?"Info":"Live"} .pgc`);
-    el.animate([{opacity:0,transform:`translateX(${PAGINE.indexOf(p)>da?18:-18}px)`},{opacity:1,transform:"none"}],{duration:260,easing:"cubic-bezier(.3,.7,.2,1)"});}}
-// dopo il primo tutto(): Studio si e' gia' misurato visibile; poi la pagina del link o l'ultima aperta, senza animazioni
-function pagIniz(){let p=decodeURIComponent((location.hash||"").slice(1));
-  if(!PAGINE.includes(p)){try{p=localStorage.getItem("mm_pag")||"";}catch(e){p="";}}
-  document.documentElement.dataset.pag="studio";
-  if(PAGINE.includes(p)&&p!=="studio"){try{history.scrollRestoration="manual";}catch(e){}
-    const pl=document.querySelector("#nbar .npl");pl.style.transition="none";pagina(p,false);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{pl.style.transition="";}));}
-  else barraNav();}
-document.getElementById("nbar").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b)pagina(b.dataset.p);});
-/* scorrendo in giu' (oltre 60 px dalla cima) la barra scende, scorrendo in su torna; in fondo alla pagina c'e' sempre.
-   Gli scatti sotto 8 px si sommano, cosi' il rimbalzo di iOS non la fa ballare. Quando la pagina cambia altezza (la testata
-   che si compatta oltre 80 px, una sezione che si apre) il browser la sposta da se' (Chrome di circa 57 px in su): per 250 ms
-   dopo l'ultimo cambio si segue solo il punto, senza decidere */
-let HNAV=0,TNAV=0;
-addEventListener("scroll",()=>{const y=Math.max(0,scrollY),h=document.documentElement.scrollHeight,t=performance.now();
-  if(h!==HNAV){HNAV=h;TNAV=t+250;}
-  if(t<TNAV){YNAV=y;return;}
-  const d=y-YNAV;if(Math.abs(d)<8)return;YNAV=y;
-  nbVia(d>0&&y>60&&y+innerHeight<h-24);},{passive:true});
-
-/* Info (bozza): il progetto, la dashboard completa, ROB10, ROB10+ e Dani coi numeri di tutta la storia nelle impostazioni
-   scelte (le funzioni della testata e di Com'e' andata nella storia: st, ENG.sharpe, quoteTestata, barraT) e la guida */
-const INFO_ST=[["ROB10",()=>`Solo ${AZN()}, col segnale sull'azionario: quando la tendenza si rompe va nei Treasury, o nei T-bill se l'inflazione accelera. La regola di base.`],
-  ["ROB10+",()=>`ROB10 con trend following e oro al 30% e i fattori al 30% dell'azionario, col segnale anche sull'oro. Fra le strategie robuste col segnale, quella che ha reso di più.`],
-  ["Dani",()=>`Più azionario, trend following al 20% e oro al 10%, con un pavimento: in difesa l'azionario non scende sotto il 30%, così i cambi pesano meno.`]];
-function paginaInfo(){const m=maschera(S.h,"tutte",0),n=m.filter(Boolean).length,cur=ENG.chiave(S.w);
-  const num=w=>{const x=st(dati(w),S.h,m);return [x.irr,x.dd,ENG.sharpe(w,m)];};
-  const carta=([nm,ds])=>{const w=ENG.PRESET.find(p=>p[0]===nm)[1],[i,d,sh]=num(w),qi=quoteTestata(w,0,0),qd=quoteTestata(w,1,0),qui=ENG.chiave(w)===cur;
-    return `<div class="carta ist"><div class="isth"><h5>${nm}</h5><button class="ibt${qui?" on":""}" data-s="${nm}">${qui?"Nello Studio":"Apri nello Studio"}</button></div><p class="ip">${ds()}</p>`+
-      `<div class="tsl"><b>INVESTITI</b></div>${barraT(qi)}${etichT(qi,1)}`+(qd?`<div class="tsl"><b>IN DIFESA</b></div>${barraT(qd)}${etichT(qd,1)}`:"")+
-      `<div class="inum"><div><span>${RLAB()}</span><b>${f(i,2)}%</b></div><div><span>Drawdown</span><b>${f(d,1)}%</b></div><div><span>Sharpe</span><b>${f(sh,2)}</b></div></div></div>`;};
-  const [si,sd,ss]=num(SP0);
-  document.querySelector("#pgInfo .pgc").innerHTML=
-    `<div class="carta"><h5>Il progetto</h5><p class="ip">Una <b>strategia momentum</b> sull'S&amp;P 500 dal 1871: quando la tendenza si rompe, l'azionario passa in difesa. Intorno, diversificatori che reggono quando le azioni cadono. Questa app è la dashboard da telefono: stessi dati e stesso motore.</p></div>`+
-    `<div class="carta"><h5>La dashboard completa</h5>`+[["Info","il progetto, le fonti, i bear market"],["Esplorazione","le nuvole di strategie e il basket"],["Approfondimento","una strategia nel dettaglio: ere, fuori campione"],["Live","lo stato dei segnali"]].map(([a,b])=>`<div class="ili"><b>${a}</b><span>${b}</span></div>`).join("")+`</div>`+
-    INFO_ST.map(carta).join("")+
-    `<div class="nota inota">Medie dei ${n} periodi di ${S.h} anni dal 1872, ${ENG.capTesto()}, ${S.tasse?"dopo le tasse":"senza tasse"}. ${AZN()}: ${f(si,2)}% · ${f(sd,1)}% · ${f(ss,2)}.</div>`+
-    `<div class="carta"><h5>Guida</h5><p class="ip">Un giro della pagina Studio in ${PASSI.length} passi e le parole spiegate una per una.</p><div class="idue"><button class="ibt" data-g="tour">Avvia il tour</button><button class="ibt" data-g="gloss">Glossario</button></div></div>`;}
-document.getElementById("pgInfo").addEventListener("click",e=>{const b=e.target.closest("[data-s],[data-g]");if(!b)return;
-  if(b.dataset.g==="gloss"){glossario(true);return;}
-  pagina("studio");
-  if(b.dataset.g==="tour"){setTimeout(()=>tour(0),80);return;}
-  const w=ENG.PRESET.find(p=>p[0]===b.dataset.s)[1];if(ENG.chiave(w)!==ENG.chiave(S.w))scegli(w);});
-
-/* Live (bozza): fine maggio 2026, l'ultimo mese dello storico (dati_v0.12/live.js della dashboard, letta senza rete) e
-   ROB10+ coi pesi del motore all'ultimo mese, come nell'anteprima. Per una Live vera servono dati aggiornati ogni sera */
-function paginaLive(){const el=document.querySelector("#pgLive .pgc");if(el.firstChild)return;
-  const q=quoteTestata(ENG.PRESET.find(p=>p[0]==="ROB10+")[1],0,0);
-  el.innerHTML=`<div class="carta"><h5>Segnale sull'azionario</h5><div class="lst"><span class="pil v">investito</span><span class="lda">da 35 mesi</span></div>`+
-    `<div class="lr"><span>Prezzo S&amp;P 500</span><b>7.580</b></div><div class="lgg"><i class="lgs" style="left:41.5%"></i><i class="lgp" style="left:90%"></i></div>`+
-    `<div class="lgl"><span style="left:41.5%">uscita sotto 3.497 (−53,9%)</span></div>`+
-    `<div class="lr"><span>Momentum 10 mesi</span><b>+16,5%</b></div><div class="lr"><span>RSI</span><b>83</b></div></div>`+
-    `<div class="carta"><h5>Gli altri segnali</h5><div class="lr"><span>Oro</span><span class="pil v">acceso</span></div><div class="lr"><span>Commodities</span><span class="pil v">acceso</span></div><div class="lr"><span>Rifugio</span><b>Treasury</b></div>`+
-    `<p class="lpi">Regola cash spenta: inflazione +0,96 punti in 6 mesi (la soglia è 1,75) e tassi a 3 mesi in calo.</p></div>`+
-    `<div class="carta ist"><h5>ROB10+ oggi</h5>${barraT(q)}${etichT(q,1)}<p class="lpi">Se il segnale uscisse: trend following 30, oro 30, Treasury 40.</p></div>`+
-    `<div class="carta"><h5>Mercati</h5><div class="lr"><span>S&amp;P 500, maggio</span><b>+5,1%</b></div><div class="lr"><span>CAPE</span><b>43,9</b></div><div class="lr"><span>Treasury 10 anni</span><b>4,45%</b></div></div>`+
-    `<div class="nota inota">Bozza coi dati di fine maggio 2026, l'ultimo mese dello storico. Per una Live vera servono dati aggiornati ogni sera.</div>`;}
-
 tutto();
-pagIniz();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.36";
+const VNUM="m0.33";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

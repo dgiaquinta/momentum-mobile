@@ -537,7 +537,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.31 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.33 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -1384,7 +1384,7 @@ const ICONA180="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5
   link("manifest","data:application/manifest+json,"+encodeURIComponent(JSON.stringify({name:"Tinky",short_name:"Tinky",display:"standalone",start_url:window.top.location.href,
     background_color:"#FAFBFC",theme_color:"#FFFFFF",icons:[{src:ICONA180,sizes:"180x180",type:"image/png"}]})));
 }catch(e){}})();
-const S0={tf:30,oro:30,com:0,bond:0,cash:0,fat:30,set:0,pav:0,S:1,G:1,C:0,mix:0,pur:0};   /* m0.01: si parte da ROB10+ */let TEMA0="auto";try{TEMA0=localStorage.getItem("lump_tema")||"auto";}catch(e){}
+const S0={tf:30,oro:30,com:0,bond:0,cash:0,fat:30,set:0,pav:0,S:1,G:1,C:0,mix:0,pur:0};   /* m0.01: si parte da ROB10+ */let TEMA0="auto";try{TEMA0=localStorage.getItem("mm_tema")||"auto";}catch(e){}
 const TIT0="T57";   // titoli di sezione: numero nel cerchio azzurrino, titolo scuro (S3f, utente 19/11)
 let AZ0="sp";
 const S={cap:"pac",L:100000,M:2000,tasse:1,tab:0,media:false,mcc:"c",az:AZ0,tit:TIT0,tema:TEMA0,var:"B",p2k:1,capo:false,finv:"d",conf:[],p00v:"2000",mcv:"b",prev:null,w:{...S0},modo:"annuale",val:"usd",h:10,vista:"tutte",cq:0,st:false,mc:false};
@@ -2249,8 +2249,8 @@ document.querySelector("#foglio .maniglia").onclick=()=>foglio(false);
 document.getElementById("velo").onclick=()=>foglio(false);
 
 function tema(){const t=S.tema;if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
-  try{localStorage.setItem("lump_tema",t);}catch(e){}}
-function titoli(){document.body.classList.remove("tT1","tT4","tT5","tT7","tT57");document.body.classList.add("t"+S.tit);try{localStorage.setItem("lump_tit2",S.tit);}catch(e){}
+  try{localStorage.setItem("mm_tema",t);}catch(e){}}
+function titoli(){document.body.classList.remove("tT1","tT4","tT5","tT7","tT57");document.body.classList.add("t"+S.tit);try{localStorage.setItem("mm_tit2",S.tit);}catch(e){}
   if(!document.querySelector(".num")){let k=0;   // numeri delle sezioni, nell'ordine della pagina
     document.querySelectorAll("main .carta>h5:first-child, main .apri>span:first-child").forEach(h=>{if(h.parentElement.previousElementSibling&&h.parentElement.previousElementSibling.classList.contains("apri"))return;
       if(h.parentElement.id==="bal"){h.insertAdjacentHTML("afterbegin",`<span class="num piu">+</span>`);return;}
@@ -2259,7 +2259,7 @@ function titoli(){document.body.classList.remove("tT1","tT4","tT5","tT7","tT57")
 function azionario(){const w=S.az!=="sp";if(DATI===(w?DW:DS))return;DATI=w?DW:DS;
   MOT.R.usd[0]=w?RW.usd:RS.usd;MOT.R.eur[0]=w?RW.eur:RS.eur;
   for(const C of [RANGO,ASSI,MCC,PCC,RCC])for(const k in C)delete C[k];
-  try{localStorage.setItem("lump_az",S.az);}catch(e){}}
+  try{localStorage.setItem("mm_az",S.az);}catch(e){}}
 // ---- modalita' guidata (utente 19/11): tour passo passo coi numeri veri, riassunto in cima, glossario e avvertenze ----
 const pc=v=>f(v,1).replace("−","")+"%";
 function numeri(m0){const m=m0||maschera(S.h),x=st(dati(S.w),S.h,m),s=st(dati(SP0),S.h,m),n=x.I.length,par=Math.round(100*x.I.filter((v,i)=>v>=s.I[i]).length/n);
@@ -2326,7 +2326,7 @@ const PASSI=[
  {sel:"#gnuv",tit:"Rendimento contro rischio",txt:()=>`La nuvola raccoglie <b>6,44 milioni di strategie</b>: tutte le combinazioni di diversificatori, pavimento e segnali. Più è scura, più sono fitte.<br><br><b>Più in alto</b> = rende di più. <b>Più a sinistra</b> = cade meno. La linea a puntini è la <b>frontiera</b>, i mix di ${AZN()} e Treasury: stare sopra vuol dire rendere di più a parità di rischio.<br><br>Il punto blu è la strategia in studio, gli arancioni il confronto.`},
  {sel:"#stepB",tit:"Cambia la strategia",txt:()=>`Tre linguette:<br>• <b>Diversificatori</b>: trend following, oro, commodities, Treasury e T-bill, fino al 30% ciascuno.<br>• <b>Azionario</b>: fattori e settori difensivi, in percentuale della parte in azioni, e il <b>pavimento</b>.<br>• <b>Segnali</b>: sull'azionario, sull'oro e sulle commodities.<br><br>Il resto va in ${AZN()}. Ogni tocco aggiorna tutta la pagina: guarda come si sposta il punto blu.`},
  {sel:"#stepB",tit:"I segnali",txt:()=>`• <b>Sull'azionario</b>: segue la tendenza dell'S&amp;P 500 (momentum a 10 mesi, con un filtro per non rientrare troppo presto). Quando si rompe, le azioni scendono al <b>pavimento</b> e il resto va nel <b>rifugio</b>: Treasury, o T-bill se l'inflazione accelera.<br>• <b>Sull'oro</b>: lo tiene solo quando sale; spento, va in azioni o nel rifugio.<br>• <b>Sulle commodities</b>: le tiene quando salgono, ma solo con l'inflazione alla produzione sopra il 3% e l'industria in crescita.<br><br>I segnali usano solo dati noti a fine mese.`},
- {sel:"#bimp",tit:"Le impostazioni",txt:()=>`Dall'icona coi cursori scegli:<br>• l'<b>azionario</b> (S&amp;P 500 o MSCI World) e la <b>valuta</b>,<br>• il <b>capitale</b>: PAC, con un versamento ogni mese, o PIC, una volta sola, e gli importi,<br>• le <b>tasse</b> italiane o nessuna,<br>• l'<b>orizzonte</b> (10 o 20 anni) e i <b>periodi</b> (tutta la storia o dal 2000),<br>• il <b>ribilanciamento</b>: ogni gennaio, a bande del 10% o mai,<br>• il tema chiaro o scuro.<br><br>Lì trovi anche il tour e il glossario.`},
+ {sel:"#bimp",tit:"Le impostazioni",txt:()=>`Dall'icona coi cursori scegli:<br>• l'<b>azionario</b> (S&amp;P 500 o MSCI World) e la <b>valuta</b>,<br>• il <b>capitale</b>: PAC, con un versamento ogni mese, o PIC, una volta sola, e gli importi,<br>• le <b>tasse</b> italiane o nessuna,<br>• l'<b>orizzonte</b> (10 o 20 anni) e i <b>periodi</b> (tutta la storia o dal 2000),<br>• il <b>ribilanciamento</b>: ogni gennaio, a bande del 10% o mai,<br>• il tema chiaro o scuro.<br><br>Le scelte restano sul telefono. Lì trovi anche il tour e il glossario.`},
  {sel:"#kpi",tit:"Com'è andata nella storia",txt:()=>{const k=numeri();return `Il passato è diviso in periodi di ${S.h} anni, uno ogni 40 mesi dal 1872: qui ne guardi <b>${k.n}</b>, e queste sono le medie. Fra le voci meno ovvie:<br>• <b>Batte l'${AZN()}</b>: in quanti periodi ha reso almeno quanto lui (${k.par}%).<br>• <b>FOMO</b>: la quota di mesi in cui, sugli ultimi 12, è oltre 10 punti sotto l'${AZN()}; i momenti in cui viene voglia di mollare.<br>• <b>Vs iso-rischio</b>: quanto rende in più del mix ${AZN()}/Treasury con lo stesso drawdown.<br>• <b>Switch</b>: quante volte i segnali cambiano l'allocazione in un periodo.`;}},
  {sel:"#fin",tit:"Quanto diventano",txt:()=>`Quanto varrebbero ${ENG.capTesto()} dopo ${S.h} anni, <b>in ${S.val==="eur"?"euro":"dollari"} di oggi</b> e dopo le tasse, in media sui periodi.<br><br>La forbice del 95% dice quanto cambia il risultato a seconda di quando avresti iniziato: fra un periodo sfortunato e uno fortunato.`},
  {sel:"#gbox",tit:"Tutti i periodi in un colpo d'occhio",txt:()=>`Ogni riga riassume tutti i periodi di una strategia: la <b>scatola</b> contiene la metà centrale dei casi, i <b>baffi</b> arrivano ai più lontani, la <b>barretta</b> è il caso tipico e il <b>rombo</b> la media.<br><br>Scatola stretta = risultati prevedibili. Il numero è verde se batte l'${AZN()}.`},
@@ -2844,7 +2844,7 @@ function eraModerna(){
   let fr="";
   if(n2){const di=st(dati(w1),S.h,m2).irr-st(dati(w0),S.h,m2).irr,dd=st(dati(w0),S.h,m1).dd-st(dati(w1),S.h,m1).dd;
     fr=` In ROB10+, spostarlo sull'${AZN()} avrebbe dato <b>${di>=0?"+":""}${f(di,1)} punti</b> l'anno dal 2000, ma su tutta la storia <b>+${f(dd,1)} punti di drawdown</b>.`;}
-  return `<h5 style="margin-top:22px">Era moderna, dal 2000</h5><div class="seg" id="tmk" style="margin:4px 0 2px">${["IRR","DD","IRR/DD"].map((t,i)=>`<button data-v="${i}"${i===ERK?' class="on"':""}>${t}</button>`).join("")}</div>`+
+  return `<h5 style="margin-top:22px">Era moderna, dal 2000</h5><div class="seg" id="tmk" style="margin:4px 0 2px">${["CAGR","DD","CAGR/DD"].map((t,i)=>`<button data-v="${i}"${i===ERK?' class="on"':""}>${t}</button>`).join("")}</div>`+
     `<div class="tma" id="tmg">${eraGriglia()}</div><div class="rp" style="margin-top:8px">Il TF ha smesso di rendere col rialzo dal 2009.${fr}</div>`+
     `<div class="nota" style="margin-top:4px">Reale, prima delle tasse; DD = calo massimo dentro l'epoca. Dal 2000 i periodi di ${S.h} anni sono solo ${n2}: un regime, non una regola.</div>`;}
 document.addEventListener("click",e=>{const b=e.target.closest("#tmk button");if(!b)return;ERK=+b.dataset.v;
@@ -2854,11 +2854,34 @@ document.addEventListener("click",e=>{const b=e.target.closest("#tmk button");if
    versamenti mensili l'IRR coincide col CAGR */
 function RLAB(){return S.cap!=="pic"&&S.M>0?"IRR":"CAGR";}
 
+/* m0.33 (09/12/2026, utente: "ricordare le impostazioni dell'utente ... stesso per cape?"): le scelte restano sul telefono,
+   nella chiave mm_stato: impostazioni, strategia in studio, confronto e il filtro del CAPE, salvato solo se diverso da
+   "come oggi" (cosi' finche' non lo si tocca segue il CAPE del momento). Si rileggono qui, prima del primo disegno; si
+   salvano dopo ogni tocco e quando l'app va in secondo piano. Chiavi col prefisso mm_: prima la mobile scriveva lump_az e
+   lump_tema, le chiavi di Tinky sullo stesso dominio, e cambiava l'avvio di Tinky. */
+var MMK=["az","val","cap","L","M","tasse","h","vista","modo","w","conf"];
+function mmSalva(){try{const o={};MMK.forEach(k=>o[k]=S[k]);if(S.cq!==CQO(S.h))o.cq=S.cq;localStorage.setItem("mm_stato",JSON.stringify(o));}catch(e){}}
+(function(){let o=null;try{o=JSON.parse(localStorage.getItem("mm_stato")||"null");}catch(e){}
+  if(o&&typeof o==="object"){
+    const V={az:["sp","w"],val:["usd","eur"],cap:["pac","pic"],modo:["annuale","banda10","nessuno"],vista:["tutte","dal2000"]};
+    for(const k in V)if(V[k].includes(o[k]))S[k]=o[k];
+    if(o.h===10||o.h===20)S.h=o.h;
+    if(o.tasse===0||o.tasse===1){S.tasse=o.tasse;MOT.tasse.forEach((_,j)=>{MOT.tasse[j]=S.tasse?TAX0[j]:0;});}
+    if(Number.isFinite(o.L)&&o.L>=0)S.L=o.L;if(Number.isFinite(o.M)&&o.M>=0)S.M=o.M;
+    const ok=w=>!!w&&typeof w==="object"&&!Array.isArray(w)&&Object.values(w).every(x=>typeof x==="number"&&isFinite(x));
+    if(ok(o.w))S.w={...S0,...o.w};
+    if(Array.isArray(o.conf))S.conf=o.conf.filter(ok).map(z=>({...S0,...z})).slice(-4);
+    S.cq=[0,1,2,4].includes(o.cq)?o.cq:CQO(S.h);
+    [["az",S.az],["val",S.val],["cap",S.cap],["tax",String(S.tasse)],["oriz",String(S.h)],["vista",S.vista],["rib",S.modo],["bcape",String(S.cq)]].forEach(([id,v])=>segOn(id,v));
+    document.getElementById("capL").value=S.L;document.getElementById("capM").value=S.M;document.getElementById("capMl").classList.toggle("via",S.cap==="pic");}
+  ["click","change"].forEach(t=>document.addEventListener(t,()=>setTimeout(mmSalva,0),true));
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)mmSalva();});addEventListener("pagehide",mmSalva);})();
+
 tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.31";
+const VNUM="m0.33";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

@@ -242,16 +242,19 @@ html[data-pag="info"] .banda,html[data-pag="info"] main,html[data-pag="live"] .b
 .lgl{position:relative;height:18px;font-size:11.5px;color:var(--ara);font-weight:600}.lgl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .lpi{font-size:13px;color:var(--nota);margin:8px 0 0;line-height:1.45}
 .ist .lpi{margin-top:10px}
-/* la barra in basso: sopra la pagina, sotto il velo delle impostazioni (3) e il tour; scende scorrendo in giu' */
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-.nbar{position:fixed;left:0;right:0;bottom:0;z-index:2;padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--carta) 86%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(16px);backdrop-filter:saturate(1.8) blur(16px);border-top:1px solid var(--fil);transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+/* la barra in basso: sopra la pagina, sotto il velo delle impostazioni (3) e il tour; scende scorrendo in giu'.
+   m0.35 (utente: "alta il 60% di com'e' ora"): riga di 34 px (prima 56) con icona e nome affiancati; della fascia del gesto
+   Home usa l'inset meno 14 px (prima tutto): sull'iPhone installata 54 px invece di 90 */
+:root{--nbh:34px;--nbp:max(0px,calc(env(safe-area-inset-bottom) - 14px))}
+body{padding-bottom:calc(var(--nbh) + var(--nbp) + 10px)}
+.nbar{position:fixed;left:0;right:0;bottom:0;z-index:2;padding-bottom:var(--nbp);background:color-mix(in srgb,var(--carta) 86%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(16px);backdrop-filter:saturate(1.8) blur(16px);border-top:1px solid var(--fil);transition:transform .3s cubic-bezier(.3,.7,.2,1)}
 html.nbvia .nbar{transform:translateY(100%)}
-.nbi{position:relative;display:grid;grid-template-columns:repeat(3,1fr);max-width:480px;margin:0 auto;height:56px}
-.nbi button{position:relative;z-index:1;border:0;background:none;padding:0;font-family:inherit;font-size:11px;font-weight:600;line-height:14px;color:var(--nota);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:color .25s}
-.nbi button svg{display:block}
+.nbi{position:relative;display:grid;grid-template-columns:repeat(3,1fr);max-width:480px;margin:0 auto;height:var(--nbh)}
+.nbi button{position:relative;z-index:1;border:0;background:none;padding:0;font-family:inherit;font-size:12.5px;font-weight:600;line-height:16px;color:var(--nota);display:flex;align-items:center;justify-content:center;gap:6px;transition:color .25s}
+.nbi button svg{display:block;flex:none}
 .nbi button.on{color:var(--bT)}
-.npl{position:absolute;top:6px;left:calc(var(--i,1)*100%/3 + 100%/6 - 28px);width:56px;height:28px;border-radius:999px;background:var(--blut);transition:left .35s cubic-bezier(.3,.7,.2,1)}
-html:not(.nbvia) .nuova{bottom:calc(72px + env(safe-area-inset-bottom))}
+.npl{position:absolute;top:4px;left:calc(var(--i,1)*100%/3 + 100%/6 - 44px);width:88px;height:26px;border-radius:999px;background:var(--blut);transition:left .35s cubic-bezier(.3,.7,.2,1)}
+html:not(.nbvia) .nuova{bottom:calc(var(--nbh) + var(--nbp) + 12px)}
 @media (prefers-reduced-motion:reduce){.nbar,.npl{transition:none}}
 </style>
 <style>
@@ -572,7 +575,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
 </main>
 <section class="pag" id="pgInfo" aria-label="Info"><div class="ptst"><div><b>Info</b><small>il progetto e tre strategie</small></div></div><div class="pgc"></div></section>
 <section class="pag" id="pgLive" aria-label="Live"><div class="ptst"><div><b>Live</b><small>bozza, dati di fine maggio 2026</small></div></div><div class="pgc"></div></section>
-<nav class="nbar" id="nbar" aria-label="Pagine"><div class="nbi"><i class="npl"></i><button data-p="info"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>Info</span></button><button data-p="studio" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 14.5l3.5-4 3 2.5 4.5-6"/></svg><span>Studio</span></button><button data-p="live"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg><span>Live</span></button></div></nav>
+<nav class="nbar" id="nbar" aria-label="Pagine"><div class="nbi"><i class="npl"></i><button data-p="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>Info</span></button><button data-p="studio" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 14.5l3.5-4 3 2.5 4.5-6"/></svg><span>Studio</span></button><button data-p="live"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg><span>Live</span></button></div></nav>
 <div id="tip"></div>
 <div id="tourvelo"></div><div id="tourhl"></div><div id="tourbox"></div><div id="gloss"></div>
 <div id="velo"></div>
@@ -588,7 +591,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.34 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.35 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -3013,7 +3016,7 @@ pagIniz();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.34";
+const VNUM="m0.35";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

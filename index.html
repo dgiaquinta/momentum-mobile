@@ -532,7 +532,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Periodi</span><div class="seg" id="vista"><button data-v="tutte" class="on">storia</button><button data-v="dal2000">dal 2000</button></div></div>
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.26 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.27 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -1482,7 +1482,7 @@ const ENG=(()=>{
       else m=Motore.metriche(Bv,Motore.cfgNuvola(par(w)),opz());
       Motore.FIN.len=121;
       if(C.size>300)C.delete(C.keys().next().value);
-      const x={e:Array.from(m.f_ecc),sh:Array.from(m.f_sh)};x["i"+h]=Array.from(m.f_irr);x["d"+h]=Array.from(m.f_dd);x["s"+h]=Array.from(m.f_so);C.set(k,x);}
+      const x={e:Array.from(m.f_ecc),sh:Array.from(m.f_sh),sw:m.f_sw?Array.from(m.f_sw):m.f_ecc.map(()=>0)};x["i"+h]=Array.from(m.f_irr);x["d"+h]=Array.from(m.f_dd);x["s"+h]=Array.from(m.f_so);C.set(k,x);}
     return C.get(k);}
   // la frontiera S&P 500/bond (11 mix, dal 100% S&P 500 al 100% bond) sulle finestre della maschera, col ribilanciamento scelto
   function frontiera(m){dati({tf:0,oro:0,bond:0,cash:0,mix:0,pur:1});
@@ -1490,6 +1490,8 @@ const ENG=(()=>{
     return Motore.MIX.map((_,j)=>{let si=0,sd=0,n=0;for(let w=0;w<f.BIRR.length;w++)if(!m||m[w]){si+=f.BIRR[w][j];sd+=f.BDD[w][j];n++;}return [sd/n,si/n,100-10*j];});}
   // lo Sharpe medio delle finestre della maschera (eccesso sui T-bill, annualizzato), come la scheda della dashboard
   const sharpe=(w,m)=>{const e=dati(w).sh.filter((x,i)=>(!m||m[i])&&isFinite(x));return e.reduce((a,b)=>a+b,0)/e.length;};
+  // m0.27: gli switch medi delle finestre della maschera (cambi di allocazione dei segnali, come la scheda della dashboard)
+  const sw=(w,m)=>{const e=dati(w).sw.filter((_,i)=>!m||m[i]);return e.reduce((a,b)=>a+b,0)/e.length;};
   const ecc=(w,m)=>{const e=dati(w).e.filter((_,i)=>!m||m[i]);return e.reduce((a,b)=>a+b,0)/e.length;};
   // le quote medie su tutta la storia (mesi coi dati di tutte le quote), da investiti e in difesa insieme
   function media(w){const k=chiave(w)+"#"+R();if(!QM.has(k)){const q=Motore.quoteMedie(B,Motore.cfgNuvola(par(w)),false).map(x=>100*x);
@@ -1540,7 +1542,7 @@ const ENG=(()=>{
     return p.slice(0,-1).join(", ")+(p.length>1?" e ":"")+p[p.length-1]+(s.length?", con "+s.join(" e "):", senza segnali");}
   function colonne(Bv){const o=Bv.i1872,N=Bv.i_fine-o+1,D=Motore.rendimentiDiv(Bv,o,N),col=(k,d)=>Array.from({length:N},(_,r)=>{const x=Bv[k][o+r]/(d||1);return isFinite(x)?x:0;}),ar=x=>Array.from(x,v=>isFinite(v)?v:0);
     return [col("RPL"),col("R10",100),col("RGold"),ar(D.MOM),ar(D.VAL),ar(D.TF),col("R3",100),ar(D.SET),ar(D.COM)];}
-  return {variante,colonne,VS,B,NG,enc,dec,chiave,PRESET,dati,frontiera,ecc,media,fonte,celle,vf,capTesto,nome,descr,R,bear,par,sharpe,medie,norm};
+  return {variante,colonne,VS,B,NG,enc,dec,chiave,PRESET,dati,frontiera,ecc,media,fonte,celle,vf,capTesto,nome,descr,R,bear,par,sharpe,medie,norm,sw};
 })();
 function viola(r){const t=(r-1)/(TUTTI.length-1),a=[28,104,170],b=[110,170,220],c=[222,236,248];
   const m=(u,v,s)=>u.map((x,i)=>Math.round(x+(v[i]-x)*s));const z=t<.5?m(a,b,t*2):m(b,c,(t-.5)*2);return `rgb(${z})`;}
@@ -1672,12 +1674,15 @@ function eraRiga(){
 const DLC={};
 function ddLungo(m){const k=String(S.h),key=[rkey(S.w),S.az,S.val,S.modo,k,S.vista,S.cq].join("|");
   if(!DLC[key]){const P=DATI.meta.partenze[k].filter((_,i)=>m[i]),L=S.h*12,lungo=tr=>{let pk=tr[0],ip=0,mx=0;for(let i=1;i<tr.length;i++){if(tr[i]>=pk){pk=tr[i];ip=i;}else mx=Math.max(mx,i-ip);}return mx;};
-    const lato=w=>media(P.map(p=>{const i0=MOT.mesi.indexOf(p);return lungo(simula(w,[...Array(L).keys()].map(t=>i0+t),S.modo,S.val,true).tg);}));
-    DLC[key]={p:lato(S.w),b:lato(SP0)};}
+    const tgs=w=>P.map(p=>{const i0=MOT.mesi.indexOf(p);return simula(w,[...Array(L).keys()].map(t=>i0+t),S.modo,S.val,true);}),tp=tgs(S.w),tb=tgs(SP0);
+    // FOMO sul valore del conto (spread e tasse pagate tolti), l'ultimo mese al lordo della tassa finale, come la dashboard
+    const vl=x=>{const v=x.tr.slice(),n=v.length-1;v[n]=v[n-1]*x.tg[n]/x.tg[n-1];return v;};
+    let c=0,t=0;tp.forEach((x,k)=>{const a=vl(x),b=vl(tb[k]);for(let i=12;i<a.length;i++){t++;if(a[i]/a[i-12]-b[i]/b[i-12]<-.10)c++;}});
+    DLC[key]={p:media(tp.map(x=>lungo(x.tg))),b:media(tb.map(x=>lungo(x.tg))),fomo:t?100*c/t:0};}
   return DLC[key];}
 function kpi(){
   const m=maschera(S.h),x=st(dati(S.w),S.h,m),s=st(dati(SP0),S.h,m),R=ranghi(),rg=R[rkey(S.w)];
-  const par=Math.round(100*x.I.filter((v,i)=>v>=s.I[i]).length/x.I.length),dl=ddLungo(m),ei=ENG.ecc(S.w,m);
+  const par=Math.round(100*x.I.filter((v,i)=>v>=s.I[i]).length/x.I.length),dl=ddLungo(m),ei=ENG.ecc(S.w,m),nsw=ENG.sw(S.w,m);
   const cell=(t,v,dv,d,k)=>`<div><div class="t">${t}</div><div class="n">${v}</div><span class="pil ${tono(d)}" data-pk="${k}">${dv} vs ${AZC()}</span></div>`;
   ritocca(document.getElementById("bk"),`<div><div class="t">Rendimento</div><div class="n">${tw("bi",x.irr,"n:2")}<span class="pil ${tono(x.irr-s.irr)}" data-pk="bi">${tw("bid",x.irr-s.irr,"s:2")}</span></div></div>`+
     `<div><div class="t">Drawdown</div><div class="n">${tw("bd",x.dd,"n:1")}<span class="pil ${tono(x.dd-s.dd)}" data-pk="bd">${tw("bdd",x.dd-s.dd,"s:1")}</span></div></div>`+
@@ -1687,9 +1692,10 @@ function kpi(){
     /* utente 21/11: al posto del periodo peggiore la quota di periodi in cui batte l'azionario; sotto, periodo peggiore e
        drawdown piu' lungo (il tempo piu' lungo passato sotto un massimo, in uno qualsiasi dei periodi) */
     `<div><div class="t">Batte l'${AZN()}</div><div class="n">${tw("kb",par,"n:0")}%</div><span class="pil ${par>=50?"v":"g"}" data-pk="kb">dei periodi</span></div>`+
+    `<div><div class="t">FOMO</div><div class="n">${tw("kf",dl.fomo,"n:1")}%</div><span class="pil ${dl.fomo>10?"r":dl.fomo>5?"n0":"v"}" data-pk="kf">mesi 10 pt sotto</span></div>`+
     cell("Periodo peggiore",tw("kp",x.peg,"n:2")+"%",tw("kpd",x.peg-s.peg,"s:2"),x.peg-s.peg,"kp")+
     `<div><div class="t">Vs iso-rischio</div><div class="n">${tw("kl",ei,"s:2")}</div><span class="pil ${tono(ei)}" data-pk="kl">sul mix ${AZC()}/bond</span></div>`+
-    `<div><div class="t">Drawdown più lungo, in media</div><div class="n">${tw("kl2",dl.p/12,"n:1")} anni</div><span class="pil ${tono((dl.b-dl.p)/12,.05)}" data-pk="kl2">${AZC()} ${f(dl.b/12,1)} anni</span></div><div><div class="t">Periodi</div><div class="n">${m.filter(Boolean).length}</div><span class="pil n0">di ${S.h} anni${S.vista==="dal2000"?", dal 2000":S.cq?", CAPE "+(S.cq===2?"medio":S.cq+"°"):""}</span></div>`);
+    `<div><div class="t">Drawdown più lungo, in media</div><div class="n">${tw("kl2",dl.p/12,"n:1")} anni</div><span class="pil ${tono((dl.b-dl.p)/12,.05)}" data-pk="kl2">${AZC()} ${f(dl.b/12,1)} anni</span></div><div><div class="t">Switch, in media</div><div class="n">${tw("ksw",nsw,"n:1")}</div><span class="pil n0" data-pk="ksw">per periodo</span></div><div><div class="t">Periodi</div><div class="n">${m.filter(Boolean).length}</div><span class="pil n0">di ${S.h} anni${S.vista==="dal2000"?", dal 2000":S.cq?", CAPE "+(S.cq===2?"medio":S.cq+"°"):""}</span></div>`);
   const V=ENG.vf;
   /* riquadro compatto (utente 22/11, anteprima B1b): etichetta piccola, numero grande, una riga di dettagli */
   const bz0=rkey(S.w)===rkey(SP0),fo=`95% dei periodi: ${EUR(V(q(x.I,.025))).replace(/ €$/,"")}–${EUR(V(q(x.I,.975)))}`;
@@ -2311,7 +2317,7 @@ const PASSI=[
 {sel:"#gnuv",tit:"Rendimento contro rischio",txt:()=>`Ogni puntino è un portafoglio possibile. <b>Più in alto</b> = rende di più. <b>Più a sinistra</b> = cade meno nei momenti brutti.<br><br>La linea a puntini è la scelta classica: azioni e bond in proporzioni diverse, dal 100% azioni al 100% bond. Stare <b>sopra</b> quella linea vuol dire avere un rendimento migliore a parità di rischio.<br><br>Il punto blu grande è il tuo portafoglio. Toccando un puntino lo scegli.`},
  {sel:"#stepB",tit:"Cambia i pesi",txt:()=>`Con <b>+</b> e <b>−</b> cambi le quote di trend following, oro, Treasury e T-bill (da 0 a 20% ciascuno); il resto va in azioni: per il 70% ${AZN()} e per il 30% fattori.<br><br>Ogni tocco aggiorna subito tutta la pagina: guarda come si sposta il punto blu nel grafico sopra.`},
  {sel:"#bimp",tit:"Le impostazioni",txt:()=>`Dall'icona coi cursori scegli:<br>• l'<b>azionario</b> di riferimento (mondo o solo America),<br>• la <b>valuta</b> (euro o dollari),<br>• l'<b>orizzonte</b> (10 o 20 anni),<br>• i <b>periodi</b> da guardare (tutta la storia o solo dal 2000),<br>• se e come <b>ribilanciare</b> (riportare i pesi al valore iniziale),<br>• il tema chiaro o scuro.`},
- {sel:"#kpi",tit:"Com'è andata nella storia",txt:()=>{const k=numeri();return `Il passato è diviso in <b>${k.n} periodi di ${S.h} anni</b>, che partono uno ogni 40 mesi (1872, 1875, 1878…). Per ognuno si calcola com'è andato l'investimento.<br><br>Qui vedi le medie: ${f(k.x.irr)}% l'anno di crescita reale e un calo massimo medio del ${pc(k.dd)}. Il <b>periodo peggiore</b> è quello andato peggio di tutti: ${f(k.x.peg)}% l'anno. <b>Batte l'${AZN()}</b> dice in quanti periodi ha fatto almeno come l'azionario, <b>Drawdown più lungo</b> quanto si è rimasti in media sotto un massimo.`;}},
+ {sel:"#kpi",tit:"Com'è andata nella storia",txt:()=>{const k=numeri();return `Il passato è diviso in <b>${k.n} periodi di ${S.h} anni</b>, che partono uno ogni 40 mesi (1872, 1875, 1878…). Per ognuno si calcola com'è andato l'investimento.<br><br>Qui vedi le medie: ${f(k.x.irr)}% l'anno di crescita reale e un calo massimo medio del ${pc(k.dd)}. Il <b>periodo peggiore</b> è quello andato peggio di tutti: ${f(k.x.peg)}% l'anno. <b>Batte l'${AZN()}</b> dice in quanti periodi ha fatto almeno come l'azionario, <b>FOMO</b> la quota di mesi in cui, sui 12 mesi precedenti, era oltre 10 punti sotto l'${AZN()}; <b>Switch</b> quante volte i segnali cambiano l'allocazione in un periodo; <b>Drawdown più lungo</b> quanto si è rimasti in media sotto un massimo.`;}},
  {sel:"#fin",tit:"Quanto diventano 100.000 €",txt:()=>`Quanto varrebbero i 100.000 € dopo ${S.h} anni, <b>in euro di oggi</b> (cioè col potere d'acquisto di oggi) e dopo le tasse.<br><br>L'intervallo del 95% dice quanto può variare il risultato a seconda di quando avresti iniziato: è la <b>forbice</b> fra un periodo sfortunato e uno fortunato.`},
  {sel:"#gbox",tit:"Tutti i periodi in un colpo d'occhio",txt:()=>`Ogni riga riassume tutti i periodi di un portafoglio: la <b>scatola</b> contiene la metà centrale dei casi, i <b>baffi</b> arrivano ai casi più lontani, la <b>barretta</b> è il caso tipico e il <b>rombo</b> la media.<br><br>Scatola stretta = risultati prevedibili. A destra è sempre meglio. Il numero è verde se batte l'${AZN()}.`},
  {sel:"#ass",tit:"Quanto costa la protezione",txt:()=>`Le parti difensive (trend following, oro, Treasury e T-bill) costano qualcosa quando le azioni vanno bene e ripagano quando vanno male.<br><br><b>Costo</b>: quanto si perde negli anni buoni.<br><b>Rimborso</b>: quanto si guadagna in più negli anni peggiori.<br><b>Pareggio</b>: in quanti periodi si fa almeno come l'${AZN()}.`},
@@ -2604,8 +2610,8 @@ function pesi(){
      `<div style="margin-top:8px">${G.map(([s,n,c,d,ok])=>`<div class="msr" style="--ac:${c}"><i class="dt" style="background:${c}"></i><span class="no">${n}<small>${d}</small></span><button class="msw${(ok?w[s]:(s==="G"?VUOLE.G:s==="C"?VUOLE.C:w[s]))?" on":""}" data-sg="${s}" ${ok&&!bm?"":"disabled"} aria-label="segnale ${n}"></button></div>`).join("")}</div>`);
   const cn=document.getElementById("cnuv");cn.classList.toggle("fisso",S.var==="C");cn.style.top=(document.querySelector(".banda").offsetHeight)+"px";
   testata();
-  // preset: i profili della dashboard, poi i due benchmark
-  const ch=[ENG.PRESET.map(([n,p])=>[`<b>${n}</b>`,p]),[[`<b>${AZN()}</b>`,SP0],["<b>60/40</b>",{tf:0,oro:0,bond:0,cash:0,mix:40}]]];
+  // preset: i profili della dashboard, poi i due benchmark sulla riga di Dani e Tinky (m0.27, utente: piu' compatto)
+  const PR=ENG.PRESET.map(([n,p])=>[`<b>${n}</b>`,p]),ch=[PR.slice(0,3),[...PR.slice(3),[`<b>${AZN()}</b>`,SP0],["<b>60/40</b>",{tf:0,oro:0,bond:0,cash:0,mix:40}]]];
   const bt=([n,z])=>`<button class="chip${rkey(z)===rkey(S.w)?" on":""}" data-w="${ENG.enc(z)}">${n}</button>`;
   document.getElementById("chips").innerHTML=ch.map(z=>`<div style="display:flex;gap:8px;flex-wrap:wrap">${z.map(bt).join("")}</div>`).join("");
   document.getElementById("lconf").innerHTML=S.conf.map((z,i)=>`<span class="cc">${nome(z)}<button data-i="${i}" aria-label="togli">×</button></span>`).join(" ");
@@ -2796,7 +2802,7 @@ tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.26";
+const VNUM="m0.27";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

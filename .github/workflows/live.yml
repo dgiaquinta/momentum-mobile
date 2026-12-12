@@ -1,11 +1,16 @@
-# I dati della Live (dati/live.json): live/aggiorna_live.py scarica le serie e ricalcola i mesi mobili dopo la chiusura
-# di Wall Street. Ogni sera dal lunedi' al venerdi' alle 22:15 UTC (23:15 in Italia, 00:15 d'estate): a New York sono le
-# 17:15 d'inverno e le 18:15 d'estate, dopo la chiusura dell'S&P 500 e del future sull'oro. Nei giorni senza chiusure
-# nuove il file non cambia e non c'e' commit. Parte anche a mano (Run workflow) e quando cambiano questi file.
+# I dati della Live (dati/live.json) e i segnali della Live della mobile (dati_m/live): live/aggiorna_live.py scarica le
+# serie e ricalcola i mesi mobili dopo la chiusura di Wall Street, live/segnali_live.js rifa' sulla stessa chiusura le
+# schede dei segnali (azionario, oro, commodities) e copia accanto live.json. Ogni sera dal lunedi' al venerdi' alle 22:15
+# UTC (23:15 in Italia, 00:15 d'estate): a New York sono le 17:15 d'inverno e le 18:15 d'estate, dopo la chiusura
+# dell'S&P 500 e del future sull'oro. Due riserve, alle 23:40 UTC e alle 05:30 UTC del giorno dopo: GitHub a volte
+# ritarda di ore le corse programmate (venerdi' 11/12: 13 ore e mezza). Nei giorni senza chiusure nuove i file non
+# cambiano e non c'e' commit. Parte anche a mano (Run workflow) e quando cambiano questi file.
 name: Dati della Live
 on:
   schedule:
     - cron: "15 22 * * 1-5"
+    - cron: "40 23 * * 1-5"
+    - cron: "30 5 * * 2-6"
   workflow_dispatch:
   push:
     branches: [main]
@@ -32,11 +37,17 @@ jobs:
           python -c "import sys, numpy, pandas; print(sys.version.split()[0], numpy.__version__, pandas.__version__)"
       - name: Scarica le serie e ricalcola
         run: python live/aggiorna_live.py --storico live/market_US_close_v3.csv --base dati/base.js --uscita dati/live.json
-      - name: Commit di dati/live.json se e' cambiato
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: I segnali della Live per la mobile (se fallisce resta la coppia della sera prima)
+        continue-on-error: true
+        run: node live/segnali_live.js live/motore.js dati/base.js dati/live.json dati_m/live
+      - name: Commit dei dati se sono cambiati
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dati/live.json
+          git add dati/live.json dati_m/live
           if git diff --cached --quiet; then echo "dati invariati"; exit 0; fi
           git commit -m "Dati della Live: chiusura del $(python -c 'import json; print(json.load(open("dati/live.json"))["oggi"])')"
           for i in 1 2 3; do git pull --rebase --quiet && git push && break; sleep 5; done

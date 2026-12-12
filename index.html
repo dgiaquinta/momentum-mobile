@@ -250,11 +250,11 @@ html[data-pag="info"] .banda,html[data-pag="info"] main,html[data-pag="live"] .b
 body{padding-bottom:calc(var(--nbh) + var(--nbp) + 12px)}
 .nbar{position:fixed;left:0;right:0;bottom:0;z-index:2;padding-bottom:var(--nbp);pointer-events:none;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
 html.nbvia .nbar{transform:translateY(calc(100% + 24px))}
-.nbi{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:min(300px,calc(100% - 24px));box-sizing:border-box;margin:0 auto;height:var(--nbh);pointer-events:auto;border-radius:999px;border:1px solid var(--fil);background:color-mix(in srgb,var(--carta) 90%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(16px);backdrop-filter:saturate(1.8) blur(16px);box-shadow:0 8px 24px rgba(16,24,40,.14),0 1px 2px rgba(16,24,40,.06)}
+.nbi{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:min(318px,calc(100% - 24px));padding:0 5px;box-sizing:border-box;margin:0 auto;height:var(--nbh);pointer-events:auto;border-radius:999px;border:1px solid var(--fil);background:color-mix(in srgb,var(--carta) 90%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(16px);backdrop-filter:saturate(1.8) blur(16px);box-shadow:0 8px 24px rgba(16,24,40,.14),0 1px 2px rgba(16,24,40,.06)}
 .nbi button{position:relative;z-index:1;border:0;background:none;padding:0;font-family:inherit;font-size:13.5px;font-weight:600;line-height:16px;color:var(--nota);display:flex;align-items:center;justify-content:center;gap:7px;transition:color .25s}
 .nbi button svg{display:block;flex:none}
 .nbi button.on{color:var(--bT)}
-.npl{position:absolute;top:5px;left:calc(var(--i,1)*100%/3 + 100%/6 - 46px);width:92px;height:40px;border-radius:999px;background:var(--blut);transition:left .35s cubic-bezier(.3,.7,.2,1)}
+.npl{position:absolute;top:5px;left:calc(5px + var(--i,1)*(100% - 10px)/3);width:calc((100% - 10px)/3);height:40px;border-radius:999px;background:var(--blut);transition:left .35s cubic-bezier(.3,.7,.2,1)}
 html:not(.nbvia) .nuova{bottom:calc(var(--nbh) + var(--nbp) + 12px)}
 @media (prefers-reduced-motion:reduce){.nbar,.npl{transition:none}}
 /* m0.37: la nuova Info */
@@ -289,9 +289,14 @@ html:not(.nbvia) .nuova{bottom:calc(var(--nbh) + var(--nbp) + 12px)}
 #cds .lng{margin:10px 0 8px}#cds .lng button{font-size:12.5px}
 /* m0.41: radar delle varianti (anteprime/info/radar_v3.html, scheda 2). Tinte in VAR4: ROB10, ROB10+, Min DD, Dani;
    minimi OKLab x100 fra tutte le coppie, chiaro: normale 16,3, prot 13,4, deut 9,8, trit 12,3; scuro: 15,5/10,4/10,4/11,0 */
-#cvar{--ksp:#A0A6AE;--k0:#595E64;--k1:#0A87C8;--k2:#8E2C9E;--k3:#E8833A}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #cvar{--ksp:#5F646A;--k0:#B2B8BF;--k1:#2EA4DC;--k2:#9C51CC}}
-:root[data-theme="dark"] #cvar{--ksp:#5F646A;--k0:#B2B8BF;--k1:#2EA4DC;--k2:#9C51CC}
+#cvar,#cds{--ksp:#A0A6AE;--k0:#595E64;--k1:#0A87C8;--k2:#8E2C9E;--k3:#E8833A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #cvar,:root:not([data-theme="light"]) #cds{--ksp:#5F646A;--k0:#B2B8BF;--k1:#2EA4DC;--k2:#9C51CC}}
+:root[data-theme="dark"] #cvar,:root[data-theme="dark"] #cds{--ksp:#5F646A;--k0:#B2B8BF;--k1:#2EA4DC;--k2:#9C51CC}
+/* m0.45: nella legenda del Design Space le quattro varianti coi loro colori, in una riga che occupa le due colonne */
+#lds .dsv{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:2px;padding-left:4px}
+#lds .dsv span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#lds .dsv svg{display:block;flex:none;overflow:visible}   /* m0.46: il pallino ad anello, come nel grafico */
+#lds .dsv small{font-size:12px;color:var(--nota)}
 #grad .ivsp{fill:var(--ksp);fill-opacity:.13;stroke:var(--ksp);stroke-width:2;stroke-linejoin:round}
 #grad .ivf{stroke:none;fill-opacity:0;transition:fill-opacity .35s ease}#grad .ivf.on{fill-opacity:.2}
 #grad .ivr{fill:none;stroke-width:2.2;stroke-linejoin:round;opacity:.25;transition:opacity .35s ease}#grad .ivr.on{opacity:1}
@@ -302,7 +307,7 @@ html:not(.nbvia) .nuova{bottom:calc(var(--nbh) + var(--nbp) + 12px)}
 #ivs button{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px}
 .ivg{flex:none;overflow:visible}.ivg polygon{stroke-width:1.9;stroke-linejoin:round;fill:var(--carta)}
 @media (prefers-reduced-motion:reduce){#grad .ivf,#grad .ivr,#grad .ivh{transition:none}}
-/* m0.42: la Live compatta (anteprime/live/live_v6.css), classi col prefisso lw, libere in Tinky e nella mobile */
+/* m0.42-m0.44: la Live compatta (anteprime/live/live_v6.css), classi col prefisso lw, libere in Tinky e nella mobile */
 :root{--lwR:#D64545;--lwV:#1BAF7A}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lwR:#E86A6A;--lwV:#3CCF97}}
 :root[data-theme="dark"]{--lwR:#E86A6A;--lwV:#3CCF97}
@@ -445,6 +450,33 @@ html:not(.nbvia) .nuova{bottom:calc(var(--nbh) + var(--nbp) + 12px)}
 .lwspT svg{display:block}
 .lwcomp .lwc:not(.on) .lwspT{display:block;margin:0 6px 0 auto}
 @media (prefers-reduced-motion:reduce){.lwfa,.lwX,.lwXg,.lwpiu,.lwdeta,.lwap,.lwchev,.lwAx,.lwArrS,.lwArrR,.lwsd button{transition:none!important}}
+
+/* m0.44: le pastiglie delle teste tutte larghe uguali, cosi' i grafichini accanto stanno in colonna */
+.lwc .lwhd .pil{min-width:84px;box-sizing:border-box;text-align:center}
+/* il nastro dei dati di mercato sotto il titolo della Live, come lv-nastro della Live della dashboard (v5.76): due copie
+   che scorrono di meta' larghezza, sfumate ai bordi, sempre in movimento come la' (scelta dell'utente); un tocco lo ferma */
+@keyframes lwNastro{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lwna{overflow:hidden;margin:8px 0 0;padding:7px 0 1px;border-top:1px solid var(--fil);cursor:pointer;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%)}
+.lwna-in{display:flex;width:max-content;animation:lwNastro var(--durata,48s) linear infinite}
+.lwna.ferma .lwna-in{animation-play-state:paused}
+.lwna-g{display:inline-flex}
+.lwnv{display:inline-flex;align-items:baseline;gap:5px;padding:0 14px;font-size:12.5px;white-space:nowrap;color:var(--testo)}
+.lwnv .lwne{color:var(--nota);font-weight:600}.lwnv b{font-weight:600}.lwnv .lwnd{color:var(--nota);font-size:11.5px}
+.lwnv .lwsu{color:var(--lwV)}.lwnv .lwgiu{color:var(--lwR)}.lwnv .lwamb{color:#C8A24A}
+/* il pallino accanto al titolo: rosso che pulsa a borsa di New York aperta, grigio fermo a borsa chiusa */
+.lwpt{display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--neu);opacity:.6;margin:0 0 0 8px;vertical-align:4px;transition:background-color .3s,opacity .3s}
+.lwpt.on{background:var(--lwR);opacity:1;animation:lwPulsa 1.6s ease-in-out infinite}
+@keyframes lwPulsa{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.5)}60%{box-shadow:0 0 0 6px rgba(214,69,69,0)}}
+@media (prefers-reduced-motion:reduce){.lwpt.on{animation:none}}
+
+/* m0.45 (utente: "per allocazione direi E", anteprime/live/alloc_v1.html): OGGI in un riquadro azzurro, sotto "Se cambia un
+   segnale" e le possibilita' schiarite con le scritte grigie; le loro barre rientrano come il riquadro e restano larghe uguali */
+.lwalb.lwoggi{background:color-mix(in srgb,var(--blu) 8%,var(--carta));border-radius:14px;padding:10px 12px 8px;margin:6px 0 0}
+.lwalb.lwpos{padding:0 12px}
+.lwalc{margin:14px 12px -6px}
+.lwalb.lwpos .barra{opacity:.42}
+.lwalb.lwpos .etich span{color:var(--nota)!important}
+.lwalb.lwpos .tsl b{opacity:.8}
 </style>
 <style>
 .seg.mini{display:inline-flex;margin:0;gap:14px}.seg.mini button{padding:3px 0 4px;font-size:13px}
@@ -763,8 +795,8 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
 <section class="pag" id="pgInfo" aria-label="Info"><div class="pgc"><button class="apri inf on" id="bpro"><span>Il progetto</span><span class="chev">›</span></button><div class="carta" id="cpro"></div><button class="apri inf" id="bcom"><span>Come funziona</span><span class="chev">›</span></button><div class="carta" id="ccom" style="display:none"></div><button class="apri inf" id="bds"><span>Design Space</span><span class="chev">›</span></button><div class="carta" id="cds" style="display:none"></div><button class="apri inf" id="bvar"><span>Le varianti</span><span class="chev">›</span></button><div class="carta" id="cvar" style="display:none"></div><button class="apri inf" id="bbe"><span>Bear market e regimi macro</span><span class="chev">›</span></button>
 <div class="carta" id="cbe" style="display:none"><div id="beco"></div></div>
 <button class="apri inf" id="bles"><span>Lezioni dalla storia</span><span class="chev">›</span></button><div class="carta" id="cles" style="display:none"></div><button class="apri inf" id="bgui"><span>Guida</span><span class="chev">›</span></button><div class="carta" id="cgui" style="display:none"></div></div></section>
-<section class="pag" id="pgLive" aria-label="Live"><div class="ptst"><div><b>Live</b><small>i dati della sera</small></div></div><div class="pgc"></div></section>
-<nav class="nbar" id="nbar" aria-label="Pagine"><div class="nbi"><i class="npl"></i><button data-p="info"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>Info</span></button><button data-p="studio" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 14.5l3.5-4 3 2.5 4.5-6"/></svg><span>Studio</span></button><button data-p="live"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/></svg><span>Live</span></button></div></nav>
+<section class="pag" id="pgLive" aria-label="Live"><div class="ptst"><div><b>Live<i class="lwpt" role="img" aria-label="borsa di New York"></i></b><small>i dati della sera</small><div class="lwnas"></div></div></div><div class="pgc"></div></section>
+<nav class="nbar" id="nbar" aria-label="Pagine"><div class="nbi"><i class="npl"></i><button data-p="info"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>Info</span></button><button data-p="studio" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 14.5l3.5-4 3 2.5 4.5-6"/></svg><span>Strategia</span></button><button data-p="live"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/></svg><span>Live</span></button></div></nav>
 <div id="tip"></div>
 <div id="tourvelo"></div><div id="tourhl"></div><div id="tourbox"></div><div id="gloss"></div>
 <div id="velo"></div>
@@ -780,7 +812,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.42 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.46 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -1760,7 +1792,13 @@ window.__MOTD=(()=>{const B=Motore.base(window.__BASE),o=B.i1872,N=B.i_fine-o+1,
   radice.Live = { base, stato, livelli, livelloDopo };
 })(typeof module !== "undefined" ? module.exports : self);
 
-/* ---- m0.42 (12/12/2026, utente: "mettiamo la compatta nella pagina live"): la Live compatta di anteprime/live/live_v6.html
+/* ---- m0.44 (12/12/2026, utente: "le pastiglie 'investito' e 'spento' dovrebbero avere la stessa larghezza [...] investito
+   diventa verde, spento diventa rosso, coerentemente coi colori all'interno della tab"): lo stato in verde (investito,
+   acceso) e rosso (in difesa, spento) nelle pastiglie, nel grafichino accanto, nella striscia dei grafici e nella
+   legenda; il passaggio resta rosso verso la difesa e verde verso l'azionario, come i quadratini.
+   m0.43 (12/12/2026, utente: "rendila mobile"): la storia dei grafici e del grafichino sono i 9 mesi mobili prima di
+   oggi, non piu' da marzo 2026 fisso.
+   m0.42 (12/12/2026, utente: "mettiamo la compatta nella pagina live"): la Live compatta di anteprime/live/live_v6.html
    (live_v6.js) dentro la mobile. LiveMobile.monta(el, D) disegna in el le carte dei segnali tattici della strategia
    (azionario, oro, commodities) e l'allocazione, chiuse (proposta B: testa coi margini e il grafichino); un tocco le apre,
    "Dettagli" apre i grafici. D = { sp, oro, com } dei segnali (dati_m/live/segnali.json, uguali per ogni strategia),
@@ -1794,7 +1832,7 @@ function durata(dt) {
   if (g < 45) return "≈ " + Math.round(g / 7) + " settimane";
   const n = Math.round(g / 30.44); return n <= 1 ? "≈ un mese" : "≈ " + n + " mesi";
 }
-const BLU = "#0A87C8", VERDE = "#5FB28C", SCURO = "#4A4E55";
+const BLU = "#0A87C8", SCURO = "#4A4E55";
 const ICO = {
   piu: '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9M6 1.5v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   dx: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1806,7 +1844,7 @@ const ASSET = {
   sp: { titolo: "Segnale sull'azionario", corto: "Azionario", del: "dell'S&amp;P 500", dal: 1929, stati: ["investito", "in difesa"], va: ["esce", "rientra"], inf: ["uscire", "rientrare"], reale: false, div: true },
   oro: { titolo: "Segnale sull'oro", corto: "Oro", del: "dell'oro", dal: 1971, stati: ["acceso", "spento"], va: ["si spegne", "si riaccende"], inf: ["spegnersi", "riaccendersi"], reale: true, div: false },
   com: { titolo: "Segnale sulle commodities", corto: "Commodities", del: "delle commodities", dal: null, stati: ["accese", "spente"], va: ["si spengono", "si riaccendono"], inf: ["spegnersi", "riaccendersi"], reale: true, div: false } };
-const PIL = ["b", "n0", "r", "v"];
+const PIL = ["v", "r", "r", "v"];                       // m0.44: acceso verde, spento rosso; si spegne rosso, si riaccende verde
 let OBS = [];                                           // gli osservatori delle carte: si staccano quando si ridisegna                       // acceso, spento, si spegne, si riaccende
 const quad = (vale, rientro) => `<i class="lwk ${vale ? "lwk1" : "lwk0"}${rientro ? " lwkR" : ""}" role="img" aria-label="${vale ? "vale" : "non vale"}"></i>`;
 const voceQ = (c, t, chiaro) => `<span><i class="lwq" style="background:${c}${chiaro ? ";opacity:.3" : ""}"></i>${t}</span>`;
@@ -1837,7 +1875,6 @@ function cartaSegnale(S, A, k) {
   const msT = IF.msT !== undefined ? IF.msT : IF.ms6, vtT = VT.msT || VT.ms6;
   const oggiR = S.storia[S.storia.length - 1], SP = FZ.righe[0].af1 === 1;          // spento nel mese che comincia oggi
   const PZ = FZ.righe.slice(1).map((r) => Object.assign({ pz: 1 }, r));
-  const fino = (da) => S.storia.filter((r) => r.d >= da);
   const anno = (x) => Math.pow(1 + x, 12) - 1;
   const COND = [{ k: "MS", esce: (r) => r.MS < SIG.to, entra: (r) => r.MS > SIG.ti }, { k: "RSI", esce: (r) => r.RSI < SIG.ro, entra: (r) => r.RSI > SIG.ri },
     { k: "DDD", esce: (r) => r.DDD < 0, entra: (r) => r.DDD > 0 }];
@@ -1846,7 +1883,7 @@ function cartaSegnale(S, A, k) {
   const s0 = FZ.soglie[0], p0 = S.p0, r0 = oggiR;
 
   /* ---- la parte alta: testa, margini, condizioni ---- */
-  const pil = `<span class="pil ${SP ? "n0" : "b"}">${A.stati[SP ? 1 : 0]}</span>`;
+  const pil = `<span class="pil ${SP ? "r" : "v"}">${A.stati[SP ? 1 : 0]}</span>`, CS = SP ? "var(--lwR)" : "var(--lwV)";   // CS: il colore dello stato
   const testa = `<div class="lwhd"><h5><span class="lwT1">${A.titolo}</span><span class="lwT2">${A.corto}</span></h5><i class="lwspT"></i>${pil}</div>`;
   const mP = s0.cong == null ? ["—", "nessun prezzo basta"] : [pc(100 * (s0.cong / p0 - 1)), `${vc} ${dir} ${num(s0.cong, 0)}`];
   const mT = kC == null ? ["oltre 6 mesi", `fermo, resta ${A.stati[SP ? 1 : 0]}`] : [durata(tms(dC) - tms(S.oggi)), `fermo, ${vc} il ${dB(dC)}`];
@@ -1864,10 +1901,10 @@ function cartaSegnale(S, A, k) {
     riga(2, "Δ drawdown", sg(100 * r0.DDD, 1), ddT, s0.dd) + `</div>`;
 
   /* ---- i dettagli: il momentum passo per passo, la riga del dito, RSI e Δ drawdown ---- */
-  const DA1 = "2026-03-10", R1 = fino(DA1).concat(PZ), IO = R1.findIndex((r) => r.d === S.oggi);
+  const H0 = S.storia.slice(-10), R1 = H0.concat(PZ), IO = R1.findIndex((r) => r.d === S.oggi);   // oggi e i 9 mesi mobili prima
   const NP = Math.abs(S3) < 1e-9 ? 2 : 3;               // con la soglia allo zero il passo 3 rifarebbe il 2
   const NOMI = [`Momentum ${SIG.pm}m`, `Media ${SIG.psm} mesi`, `Soglia ${L3}`].slice(0, NP);
-  const legenda = voceQ(BLU, A.stati[0]) + voceQ(VERDE, A.stati[1]) + voceL(SCURO, `momentum ${SIG.pm}m`) + voceL(BLU, `media ${SIG.psm} mesi`, true) +
+  const legenda = voceQ("var(--lwV)", A.stati[0]) + voceQ("var(--lwR)", A.stati[1]) + voceL(SCURO, `momentum ${SIG.pm}m`) + voceL(BLU, `media ${SIG.psm} mesi`, true) +
     `<span>${ICO.pz}se resta fermo</span>` + voceQ(BLU, "8 percorsi storici su 10", true);
   const corpoDet = `<div class="lwp1" data-passo="1" data-np="${NP}"><div class="lwhd"><h5>Segnale momentum</h5></div><div class="lwrd"></div><div class="lwg lwg1"></div>` +
     `<div class="lwlg">${legenda}</div><div class="lwstp"><button class="lwsb" type="button" data-d="-1" aria-label="Passo precedente">${ICO.sx}</button>` +
@@ -1882,9 +1919,9 @@ function cartaSegnale(S, A, k) {
     const pts = (a, b) => R1.slice(a, b + 1).map((r, j) => [x(a + j), y(r.MS)]);
     return `<svg class="lwspark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">` +
       `<line x1="0" x2="${w}" y1="${y(S3).toFixed(1)}" y2="${y(S3).toFixed(1)}" stroke="var(--nota)" stroke-opacity=".7" stroke-dasharray="2 2"/>` +
-      linea(pts(0, IO), `stroke="${BLU}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"`) +
-      linea(pts(IO, R1.length - 1), `stroke="${BLU}" stroke-width="1.8" stroke-dasharray=".1 3.2" stroke-linecap="round"`) +
-      `<circle cx="${x(IO).toFixed(1)}" cy="${y(R1[IO].MS).toFixed(1)}" r="2.6" fill="${BLU}"/></svg>`;
+      linea(pts(0, IO), `stroke="${CS}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"`) +
+      linea(pts(IO, R1.length - 1), `stroke="${CS}" stroke-width="1.8" stroke-dasharray=".1 3.2" stroke-linecap="round"`) +
+      `<circle cx="${x(IO).toFixed(1)}" cy="${y(R1[IO].MS).toFixed(1)}" r="2.6" fill="${CS}"/></svg>`;
   }
   const el = guscio(k, testa, margini, condizioni + dettagli(corpoDet));
   $(".lwspT", el).innerHTML = spark(60, 24);
@@ -1925,7 +1962,7 @@ function cartaSegnale(S, A, k) {
     let g = "";
     for (let j = 1; j < R1.length; j++) {
       const a = XJ[j - 1], b = XJ[j];
-      g += `<rect x="${a.toFixed(1)}" y="${y}" width="${Math.max(.5, b - a - (j < R1.length - 1 ? 1 : 0)).toFixed(1)}" height="${h}" fill="${R1[j].af === 1 ? VERDE : BLU}" opacity="${R1[j].pz ? .45 : .85}"/>`;
+      g += `<rect x="${a.toFixed(1)}" y="${y}" width="${Math.max(.5, b - a - (j < R1.length - 1 ? 1 : 0)).toFixed(1)}" height="${h}" fill="${R1[j].af === 1 ? "var(--lwR)" : "var(--lwV)"}" opacity="${R1[j].pz ? .45 : .85}"/>`;
     }
     return g;
   }
@@ -1941,7 +1978,7 @@ function cartaSegnale(S, A, k) {
     return out;
   }
   function svgP1() {
-    const H0 = fino(DA1), K = { m0: IF.m0 && tms(IF.m0), ms0: IF.ms0 && tms(IF.ms0), msT: msT && tms(msT) };
+    const K = { m0: IF.m0 && tms(IF.m0), ms0: IF.ms0 && tms(IF.ms0), msT: msT && tms(msT) };
     const T = 16, HP = 156, YS = T + HP + 8, H = YS + 8 + 18, yF = T + HP - 22;
     const Y = YF.p1 = (x) => T + (HI1 - Math.max(LO1, Math.min(HI1, x))) / (HI1 - LO1) * HP;
     const P = (pts) => pts.map(([t, y]) => [X(t), Y(y)]);
@@ -2102,7 +2139,7 @@ function cartaSegnale(S, A, k) {
 /* ============ le commodities: la parte alta da live.json (la serie mensile per i dettagli il job non la scrive) ============ */
 function cartaCom(C, A) {
   const lv = C.livelli, c = lv.cond, on = C.prox === 1, esci = lv.esci, dir = esci ? "sotto" : "sopra", vc = A.va[esci ? 0 : 1], p0 = lv.px;
-  const pil = `<span class="pil ${on ? "b" : "n0"}">${A.stati[on ? 0 : 1]}</span>`;
+  const pil = `<span class="pil ${on ? "v" : "r"}">${A.stati[on ? 0 : 1]}</span>`;
   const testa = `<div class="lwhd"><h5><span class="lwT1">${A.titolo}</span><span class="lwT2">${A.corto}</span></h5>${pil}</div>`;
   const mP = lv.congiunta == null ? ["—", "nessun prezzo basta"] : [pc(100 * (lv.congiunta / p0 - 1)), `la regola ${esci ? "esce" : "rientra"} ${dir} ${num(lv.congiunta, 2)}`];
   const filtro = [C.filtro ? "acceso" : "spento", `PPI ${pc(C.ppi12)} · produzione ${pc(C.ip12)}`];
@@ -2137,13 +2174,15 @@ function scritteS(div, v) {
     else if (i >= 3 && x >= 5) { const a = x >= 15 ? n + " " + x : n + x; t = fit(a, wd) ? a : ""; }
     return `<span style="width:${wd}%;color:${tc || c}">${t}</span>`; }).join("");
 }
-/* una barra della testata con la sua scritta sopra (.tsl) e le etichette sotto (riempite da scritteS quando c'e' la larghezza) */
-const barraT = (q, titolo, nota) => `<div class="lwalb"><div class="tsl"><b>${titolo}</b><i>${nota ? " · " + nota : ""}</i></div>${barraS(voci(q))}<div class="etich" data-q="${q.join(",")}"></div></div>`;
+/* una barra della testata con la sua scritta sopra (.tsl) e le etichette sotto (riempite da scritteS quando c'e' la larghezza).
+   m0.45 (utente: "per allocazione direi E", anteprime/live/alloc_v1.html): cls lwoggi = l'allocazione di oggi nel riquadro
+   azzurro, lwpos = una possibilita' (schiarita, rientrata come il riquadro) */
+const barraT = (q, titolo, nota, cls) => `<div class="lwalb${cls ? " " + cls : ""}"><div class="tsl"><b>${titolo}</b><i>${nota ? " · " + nota : ""}</i></div>${barraS(voci(q))}<div class="etich" data-q="${q.join(",")}"></div></div>`;
 /* una strategia statica: le quote di quoteTestata dello Studio, senza segnali */
 function cartaStatica(st, nome) {
   const v = Object.assign({ sp: 0, fat: 0, set: 0, tf: 0, oro: 0, com: 0, bond: 0, cash: 0, mix: 0 }, st.v);
   const testa = `<div class="lwhd"><h5>Allocazione</h5><span class="pil n0">${nome}</span></div>`;
-  const partM = `<div class="lwalb"><div class="tsl"><b>SEMPRE</b><i> · strategia statica</i></div>${barraS(v)}<div class="etich lwst"></div></div>` +
+  const partM = `<div class="lwalb lwoggi"><div class="tsl"><b>SEMPRE</b><i> · strategia statica</i></div>${barraS(v)}<div class="etich lwst"></div></div>` +
     `<p class="lwnota">Una strategia senza segnali: le quote non cambiano, si ribilancia a gennaio.</p>`;
   const el = guscio("alloc", testa, partM, "");
   const scrivi = () => scritteS($(".lwst", el), v);
@@ -2164,8 +2203,9 @@ function cartaAllocazione(st, nome) {
   // l'oro tattico, quando la strategia lo usa: se e' spento le quote se si riaccende, se e' acceso quelle se si spegne
   const oroS = !(p.oro > 0 && p.G) ? null : va.oro < 0.05 ? ["SE L'ORO SI RIACCENDE", st.scen.oro_su, `oro al ${pq(voci(st.scen.oro_su).oro)} dall'azionario`]
     : st.scen.oro_giu ? ["SE L'ORO SI SPEGNE", st.scen.oro_giu, `il suo ${pq(va.oro)} all'azionario`] : null;
-  const partM = barraT(q, "OGGI", p.S ? `${st.dif ? "in difesa" : "investito"} da ${st.mesi} mesi` : "senza segnale sull'azionario") + (oroS ? barraT(oroS[1], oroS[0], oroS[2]) : "") +
-    (p.S ? barraT(d, "SE L'AZIONARIO ESCE", `${difTxt}, in ${cash ? "T-bill" : "Treasury"}`) : "");
+  const pos = (oroS ? barraT(oroS[1], oroS[0], oroS[2], "lwpos") : "") + (p.S ? barraT(d, "SE L'AZIONARIO ESCE", `${difTxt}, in ${cash ? "T-bill" : "Treasury"}`, "lwpos") : "");
+  const partM = barraT(q, "OGGI", p.S ? `${st.dif ? "in difesa" : "investito"} da ${st.mesi} mesi` : "senza segnale sull'azionario", "lwoggi") +
+    (pos ? `<div class="lwcdh lwalc">Se cambia un segnale</div>` + pos : "");
   const righe = usate.map(([kk, n, c]) => {
     const nota = kk === "oro" && p.oro > 0 && va.oro < 0.05 ? ` <small>spento</small>` : (kk === "com" && p.com > 0 && va.com < 0.05 ? ` <small>spente</small>` : "");
     const b = (x) => `<b${x < 0.05 ? ' class="lwz"' : ""}>${x < 0.05 ? "—" : pq(x)}</b>`;
@@ -3447,6 +3487,8 @@ segOn("tema",S.tema);segOn("az",S.az);
 // prima si partiva dal primo per rango su tutta la storia (utente); dalla v2.01 dalla preferita, per l'azionario, la valuta e il ribilanciamento correnti
 azionario();S.w={...S0};   // v2.01 (utente): si parte dalla preferita, 20·15·15·0
 S.cq=CQO(S.h);segOn("bcape",S.cq);   // all'apertura: periodi partiti col CAPE nel quarto di oggi (utente 20/11)
+/* m0.45: la quota del colore della nuvola per la densita' t (0-1) */
+var NUVP=t=>100*(.06+.9*Math.pow(t,1.3));
 /* ---- m0.01: le funzioni di Tinky riscritte per la dashboard (a parita' di nome vince quest'ultima dichiarazione) ---- */
 /* m0.02: i pesi di ogni mese per il motore mensile di Tinky (simula): le strategie dall'allocazione del motore della
    dashboard (segnali, pavimento, dati mancanti all'azionario), il 60/40 fisso, l'S&P 500 puro e, per "Cosa fa ogni
@@ -3631,8 +3673,13 @@ function nuvola(){
      256 fasce di densita', un tracciato per fascia, trasparenti al tocco */
   const hx=esagoni(F,g,cv,W-mL-mR,H-mT-mB,svg._full),FAS=256,tr=Array.from({length:FAS},()=>[]);
   for(const [V,t] of hx)tr[Math.min(FAS-1,Math.floor(t*FAS))].push(V.map(([x,y],a)=>(a?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1)).join("")+"z");
-  tr.forEach((p,k)=>{if(!p.length)return;const t=(k+.5)/FAS;g2+=`<path d="${p.join("")}" style="fill:color-mix(in srgb,var(--nuv) ${(100*(.06+.9*Math.pow(t,1.3))).toFixed(1)}%,var(--carta))" pointer-events="none"/>`;});   // m0.11: opachi, il blu gia' mescolato allo sfondo: niente reticolo dove si toccano
-  g2+=`<polyline data-m="fr" fill="none" stroke="#0A87C8" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round" points="${fr.map(p=>X(p[0])+","+Y(p[1])).join(" ")}"/>`;
+  tr.forEach((p,k)=>{if(!p.length)return;const t=(k+.5)/FAS;g2+=`<path d="${p.join("")}" style="fill:color-mix(in srgb,var(--nuv) ${NUVP(t).toFixed(1)}%,var(--carta))" pointer-events="none"/>`;});   // m0.11: opachi, il blu gia' mescolato allo sfondo: niente reticolo dove si toccano
+  // m0.46 (utente: "un'ombreggiatura leggera e chiara della frontiera"): un alone del colore della carta sotto la linea a
+  // puntini, due tratti larghi e trasparenti, che la stacca dalla nuvola dove hanno lo stesso blu
+  const frP=fr.map(p=>X(p[0])+","+Y(p[1])).join(" ");
+  g2+=`<polyline data-m="frh1" fill="none" style="stroke:var(--carta)" stroke-opacity=".3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" points="${frP}"/>`+
+    `<polyline data-m="frh2" fill="none" style="stroke:var(--carta)" stroke-opacity=".5" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" points="${frP}"/>`;
+  g2+=`<polyline data-m="fr" fill="none" stroke="#0A87C8" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round" points="${frP}"/>`;
   for(const p of fr){g2+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#0A87C8"/>`;
     if(p[2]==60||p[2]==0){const x=X(p[0]),an=x>W-60?"end":x<mL+40?"start":"middle",yt=Y(p[1])+17>H-mB-3?Y(p[1])-9:Y(p[1])+17;
       g2+=`<text x="${x}" y="${yt}" text-anchor="${an}" style="fill:#0A87C8;font-weight:600;paint-order:stroke;stroke:var(--carta);stroke-width:3px">${p[2]==60?"60/40":"100% bond"}</text>`;}
@@ -3648,7 +3695,7 @@ function nuvola(){
   const n=m10.filter(Boolean).length,ntot=F?Object.values(F.n).reduce((a,b)=>a+b,0):0;
   document.getElementById("lnuv").innerHTML=`<span class="ic"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="4" fill="#174F8F" stroke="var(--carta)" stroke-width="1.5"/><circle cx="7" cy="7" r="6" fill="none" stroke="#174F8F" stroke-width="1"/></svg></span><span>strategia in studio${S.conf.length?", in arancio il confronto":""}</span>`+
     `<span class="ic"><svg width="16" height="6" viewBox="0 0 16 6"><circle cx="2" cy="3" r="1.6" fill="#0A87C8"/><circle cx="8" cy="3" r="1.6" fill="#0A87C8"/><circle cx="14" cy="3" r="1.6" fill="#0A87C8"/></svg></span><span>frontiera ${AZC()}/bond, ribilanciata ${["solo ai segnali","ogni gennaio","a bande del 10%"][ENG.R()]}</span>`+
-    `<span class="ic"><i style="display:block;width:13px;height:13px;border-radius:3px;background:linear-gradient(135deg,var(--nuv),color-mix(in srgb,var(--nuv) 45%,transparent) 55%,color-mix(in srgb,var(--nuv) 8%,transparent))"></i></span><span>${cv.length?`6,44 milioni di strategie: ${(S.tema==="dark"||(S.tema!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))?"chiaro":"scuro"} = più fitta`:F0==="attesa"?"nuvola in caricamento…":F0==="manca"?"la nuvola di questa variante non è ancora calcolata":F?"nuvola: non c'è per il dal 2000":"nuvola nascosta: c'è solo col PAC 100.000 + 2.000 al mese o col PIC 100.000, con le tasse"}</span>`;
+    `<span class="ic"><i style="display:block;width:13px;height:13px;border-radius:3px;background:linear-gradient(135deg,color-mix(in srgb,var(--nuv) ${NUVP(1).toFixed(0)}%,var(--carta)),color-mix(in srgb,var(--nuv) ${NUVP(.45).toFixed(0)}%,var(--carta)) 55%,color-mix(in srgb,var(--nuv) ${NUVP(0).toFixed(0)}%,var(--carta)))"></i></span><span>${cv.length?`6,44 milioni di strategie: ${(S.tema==="dark"||(S.tema!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))?"chiaro":"scuro"} = più fitta`:F0==="attesa"?"nuvola in caricamento…":F0==="manca"?"la nuvola di questa variante non è ancora calcolata":F?"nuvola: non c'è per il dal 2000":"nuvola nascosta: c'è solo col PAC 100.000 + 2.000 al mese o col PIC 100.000, con le tasse"}</span>`;
   document.getElementById("cnota").innerHTML=`Medie di ${n} periodi di ${S.h} anni, in ${S.val==="eur"?"euro":"dollari"} di oggi: rendimento dopo le tasse, drawdown lordo.`;
 }
 /* m0.22 (utente 08/12, anteprime/diversificatori_v4.html forma b): "Cosa fa ogni diversificatore" con l'interruttore
@@ -3852,7 +3899,7 @@ function infoStatico(){if(INFOK)return;INFOK=1;
     `<div class="kpi ivk"></div><div class="nota ivn" style="margin-top:10px"></div></div>`;
   document.getElementById("cles").innerHTML=`<div class="nota" style="margin-bottom:4px">Le regolarità economiche che i risultati della strategia mettono in luce: ognuna verificata sui dati, non assunta.</div>`+
     ILEZ.map(([t,b],i)=>`<div class="lez"><button class="lzh" type="button"><i>${i+1}</i><span>${t}</span><span class="chev">›</span></button><div class="lzb"><div><div class="ip">${b}</div></div></div></div>`).join("");
-  document.getElementById("cgui").innerHTML=`<p class="ip">Un giro della pagina Studio in ${PASSI.length} passi e le parole spiegate una per una.</p><div class="idue"><button class="ibt" data-gui="tour" type="button">Avvia il tour</button><button class="ibt" data-gui="gloss" type="button">Glossario</button></div>`;
+  document.getElementById("cgui").innerHTML=`<p class="ip">Un giro della pagina Strategia in ${PASSI.length} passi e le parole spiegate una per una.</p><div class="idue"><button class="ibt" data-gui="tour" type="button">Avvia il tour</button><button class="ibt" data-gui="gloss" type="button">Glossario</button></div>`;
   document.querySelectorAll("#dsk button").forEach(b=>b.onclick=()=>{IDS.div=+b.dataset.st[0];IDS.sig=+b.dataset.st[1];dsInfo();});
   document.querySelectorAll("#ivs button").forEach(b=>b.onclick=()=>{IV=b.dataset.v;varInfo();});
   document.querySelector("#ivc .ivb").onclick=()=>{IVM=1-IVM;varBarre();};
@@ -3879,11 +3926,35 @@ function paginaInfo(){infoStatico();if(S.ids)dsInfo();if(S.iva)varInfo();}
 const DSDIV=["tf","fat","com","set"],IDS={div:1,sig:1},DSPASSI=[["00","Statiche"],["01","+ Segnali"],["11","+ Divers."]];
 let DSC=null;const DSMC=()=>DSC||(DSC=document.createElement("canvas").getContext("2d"));
 const dsVar=(w,d,s)=>{const o={...w};if(!d)DSDIV.forEach(k=>o[k]=0);if(!s){o.S=0;o.G=0;o.C=0;}return o;};
+/* m0.45 (utente, anteprime/nuvola/nuvola_v1.html: "proverei ad aggiungere Dani (solo su + Divers.), colorare i pallini dello
+   stesso colore delle varianti, magari pallino leggermente piu' piccolo e con bordo leggermente piu' stretto, e poi altra cosa
+   importante, la posizione relativa al pallino della leggenda non deve cambiare, va bene spostarla relativamente e mettere il
+   trattino, ma se una etichetta e' sulla sinistra, non deve passare sulla destra, se e' in alto non deve passare in basso ecc
+   quando ci si muove tra statiche, segnali e divers"): le quattro varianti di VAR4 coi colori del radar (--k0..k3), Dani solo
+   in + Divers.; pallini di raggio 5,4 col bordo di 1,4 (prima 6,3 e 2). Le etichette si piazzano sui tre passi insieme: ogni
+   variante ha un lato fra otto (destra, sinistra, sopra, sotto e le diagonali), lo stesso nei tre passi, e in ogni passo
+   l'etichetta puo' solo allontanarsi lungo quel lato (tre distanze; oltre la prima con la lineetta) per non urtare punti,
+   frontiera ed etichette. Vince il lato che costa meno sui tre passi: fuori dal grafico pesa piu' di tutto, poi l'area degli
+   urti, poi un'etichetta piu' vicina a un altro pallino che al suo (si leggerebbe male), poi la distanza; a parita' l'ordine
+   destra, sinistra, sopra, sotto, diagonali. Prima le varianti piu' affollate. Le etichette possono uscire dal riquadro dei
+   dati a destra e in alto, fino al bordo del grafico (i punti e le etichette stanno fuori dal ritaglio della nuvola).
+   Etichetta e lineetta in gruppi propri (data-m): animaSvg le fa scorrere col punto. DSLATI: [dx, dy, passo in x, passo in y, ancora].
+   m0.46 (utente, anteprime/nuvola/insieme_m045.html: "Come pallino delle varianti usa la stessa tipologia usata in RENDIMENTO E
+   RISCHIO, ma piu' piccolo, grande al massimo come i pallini attuali. Prova a ridurre il padding bianco attorno alle etichette
+   delle strategie e colorare le etichette dello stesso colore della strategia. sposta le etichette di ROB10+ e Min DD non in
+   alto ma in alto a sinistra"): il pallino col bordo della carta e l'anello del suo colore (raggio 4 e 5,6: fuori tutto 6,1
+   come il pallino della m0.45), le etichette del colore della variante con l'alone di 2 px (prima 3, del colore del testo);
+   DSPREF: ROB10+ e Min DD in alto a sinistra (gli altri lati costano 300, quanto 6 px quadrati d'urto), finche' ci stanno */
+const DSPREF={1:6,2:6};
+const DSLATI=[[9,4,8,0,"start"],[-9,4,-8,0,"end"],[0,-11,0,-8,"middle"],[0,19,0,8,"middle"],[6,-8,4,-7,"start"],[6,17,4,7,"start"],[-6,-8,-4,-7,"end"],[-6,17,-4,7,"end"]];
+const DSIN=(k,s)=>k<3||s==="11";   // Dani, la quarta di VAR4, solo nelle strategie intere
 function dsInfo(){const svg=document.getElementById("gds");if(!svg)return;
   const W=340,H=250,mL=34,mR=10,mT=10,mB=30,PW=W-mL-mR,PH=H-mT-mB,m=maschera(S.h,"tutte",0),n=m.filter(Boolean).length;
   const F0=ENG.fonte(),F=typeof F0==="string"?null:F0,cel=F?ENG.celle(F,"tutte"):[],cmax=Math.max(1,...cel.map(c=>c[2])),cv=cel.filter(c=>c[2]>=cmax*1e-4);
-  const fr=ENG.frontiera(m),pt=w=>{const x=st(dati(w),S.h,m);return [x.dd,x.irr];},P3=DS3(),tutti=[];
-  P3.forEach(([,w])=>{for(const [st] of DSPASSI)tutti.push(pt(dsVar(w,+st[0],+st[1])));});
+  const fr=ENG.frontiera(m),pt=w=>{const x=st(dati(w),S.h,m);return [x.dd,x.irr];},P4=VAR4(),PS=DSPASSI.map(([s])=>s);
+  // i punti di ogni passo ({k, nm, v, dd, irr}); gli assi su tutti e tre
+  const PP={};PS.forEach(s=>{PP[s]=P4.map(([nm,w],k)=>{if(!DSIN(k,s))return null;const v=dsVar(w,+s[0],+s[1]),[dd,irr]=pt(v);return {k,nm,v,dd,irr};}).filter(Boolean);});
+  const tutti=PS.flatMap(s=>PP[s].map(q=>[q.dd,q.irr]));
   const kst=""+IDS.div+IDS.sig,bs=[...document.querySelectorAll("#dsk button")],ist=bs.findIndex(b=>b.dataset.st===kst);
   bs.forEach((b,j)=>b.classList.toggle("on",j===ist));document.querySelector("#dsk .pl").style.left=`calc(3px + ${ist}*(100% - 6px)/3)`;
   const xs=[...cv.map(c=>c[0]),...cv.map(c=>c[0]+.5),...fr.map(p=>p[0]),...tutti.map(p=>p[0])],ys=[...cv.map(c=>c[1]),...cv.map(c=>c[1]+.1),...fr.map(p=>p[1]),...tutti.map(p=>p[1])];
@@ -3898,44 +3969,64 @@ function dsInfo(){const svg=document.getElementById("gds");if(!svg)return;
   // la nuvola come in Rendimento e rischio: esagoni agganciati ai dati, 256 fasce di densita' (cache a parte: "info")
   const hx=esagoni(F,"info",cv,PW,PH,D),FAS=256,tr=Array.from({length:FAS},()=>[]);
   for(const [V,t] of hx)tr[Math.min(FAS-1,Math.floor(t*FAS))].push(V.map(([x,y],a)=>(a?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1)).join("")+"z");
-  tr.forEach((p,k)=>{if(!p.length)return;const t=(k+.5)/FAS;g+=`<path d="${p.join("")}" style="fill:color-mix(in srgb,var(--nuv) ${(100*(.06+.9*Math.pow(t,1.3))).toFixed(1)}%,var(--carta))" pointer-events="none"/>`;});
-  // ostacoli per le etichette: [x0,y0,x1,y1] in coordinate del grafico
+  tr.forEach((p,k)=>{if(!p.length)return;const t=(k+.5)/FAS;g+=`<path d="${p.join("")}" style="fill:color-mix(in srgb,var(--nuv) ${NUVP(t).toFixed(1)}%,var(--carta))" pointer-events="none"/>`;});
+  // ostacoli per le etichette: [x0,y0,x1,y1] in coordinate del grafico (qui la frontiera e le sue scritte, uguali nei tre passi)
   const OB=[],bx=(x,y,r)=>[x-r,y-r,x+r,y+r],MC=DSMC(),pad=1.5,area=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
   const larga=(t,peso)=>{MC.font=`${peso} 12px "Source Sans 3",system-ui,sans-serif`;return MC.measureText(t.replace(/&amp;/g,"&")).width;};
-  g+=`<polyline data-m="dfr" fill="none" stroke="#0A87C8" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round" points="${fr.map(p=>X(p[0])+","+Y(p[1])).join(" ")}"/>`;
+  // m0.46 (utente: "un'ombreggiatura leggera e chiara della frontiera"): un alone del colore della carta sotto la linea a
+  // puntini, due tratti larghi e trasparenti, che la stacca dalla nuvola dove hanno lo stesso blu
+  const frP=fr.map(p=>X(p[0])+","+Y(p[1])).join(" ");
+  g+=`<polyline data-m="dfrh1" fill="none" style="stroke:var(--carta)" stroke-opacity=".3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" points="${frP}"/>`+
+    `<polyline data-m="dfrh2" fill="none" style="stroke:var(--carta)" stroke-opacity=".5" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" points="${frP}"/>`;
+  g+=`<polyline data-m="dfr" fill="none" stroke="#0A87C8" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round" points="${frP}"/>`;
   for(const p of fr){const x=X(p[0]),y=Y(p[1]);OB.push(bx(x,y,4));g+=`<circle cx="${x}" cy="${y}" r="3.5" fill="#0A87C8"/>`;
     if(p[2]==60||p[2]==0){const an=x>W-60?"end":x<mL+40?"start":"middle",yt=y+17>H-mB-3?y-9:y+17,t=p[2]==60?"60/40":"100% bond",w=larga(t,600),x0=an==="end"?x-w:an==="start"?x:x-w/2;OB.push([x0-pad,yt-11-pad,x0+w+pad,yt+3+pad]);
       g+=`<text x="${x}" y="${yt}" text-anchor="${an}" style="fill:#0A87C8;font-weight:600;paint-order:stroke;stroke:var(--carta);stroke-width:3px">${t}</text>`;}
     if(p[2]==100){const tx=x-12,ty=Math.min(y+38,H-mB-6),t="100% "+AZC(),w=larga(t,600);OB.push([tx-w-pad,ty-11-pad,tx+pad,ty+3+pad]);
       g+=`<line x1="${tx-1}" y1="${ty-13}" x2="${x-2}" y2="${y+5}" stroke="#0A87C8" stroke-width="1.4" marker-end="url(#dfa)"/><text x="${tx}" y="${ty}" text-anchor="end" style="fill:#0A87C8;font-weight:600;paint-order:stroke;stroke:var(--carta);stroke-width:3px">${t}</text>`;}}
-  /* le etichette: larghezza misurata col font del grafico; otto posti attorno al punto (destra, sinistra, sopra, sotto e le
-     diagonali), poi sei piu' lontani con una lineetta verso il punto; il primo che resta nel grafico e non urta punti ed
-     etichette gia' messe, se no quello che urta meno */
-  const etich=(x,y,t,peso)=>{const w=larga(t,peso);
-    const C=[[9,4,"start"],[-9,4,"end"],[0,-11,"middle"],[0,19,"middle"],[6,-8,"start"],[6,17,"start"],[-6,-8,"end"],[-6,17,"end"],
-      [0,-26,"middle"],[0,34,"middle"],[-9,-22,"end"],[9,-22,"start"],[-9,31,"end"],[9,31,"start"]].map(([dx,dy,an])=>{const x0=an==="start"?x+dx:an==="end"?x+dx-w:x+dx-w/2;return [dx,dy,an,[x0-pad,y+dy-11-pad,x0+w+pad,y+dy+3+pad]];});
-    const dentro=c=>c[3][0]>=mL&&c[3][2]<=W-mR&&c[3][1]>=mT&&c[3][3]<=H-mB,urti=c=>OB.reduce((s,o)=>s+area(o,c[3]),0);
-    const c=C.find(c=>dentro(c)&&!urti(c))||[...C].sort((a,b)=>(dentro(b)-dentro(a))||(urti(a)-urti(b)))[0];OB.push(c[3]);
-    const [b0,b1,b2,b3]=c[3],nx=Math.min(Math.max(0,b0-x+pad),b2-x-pad),ny=Math.min(Math.max(0,b1-y+pad),b3-y-pad),d=Math.hypot(nx,ny);
-    const li=d>13?`<line x1="${(nx/d*8.5).toFixed(1)}" y1="${(ny/d*8.5).toFixed(1)}" x2="${(nx*(1-2/d)).toFixed(1)}" y2="${(ny*(1-2/d)).toFixed(1)}" style="stroke:var(--nota)" stroke-width="1"/>`:"";
-    return li+`<text x="${c[0]}" y="${c[1]}" text-anchor="${c[2]}" style="fill:var(--testo);font-weight:${peso};paint-order:stroke;stroke:var(--carta);stroke-width:3px">${t}</text>`;};
-  /* i tre punti dove stanno con gli interruttori di adesso: ognuno in un gruppo che si sposta (animaSvg interpola il
-     transform), con l'etichetta dentro; quelli che coincidono hanno un'etichetta sola; prima i punti piu' affollati */
-  const sfx=(IDS.div?"":" senza diversificatori")+(IDS.sig?"":IDS.div?" senza segnali":" e senza segnali");
-  const Q=P3.map(([nm,w])=>{const v=dsVar(w,IDS.div,IDS.sig),[dd,irr]=pt(v);return {nm,w,v,dd,irr,x:X(dd),y:Y(irr)};});
-  Q.forEach(q=>OB.push(bx(q.x,q.y,8.5)));
-  const gruppo=q=>Q.filter(z=>Math.abs(z.x-q.x)<2.5&&Math.abs(z.y-q.y)<2.5),vicini=q=>Q.filter(z=>z!==q&&Math.hypot(z.x-q.x,z.y-q.y)<40).length,ETI=[];
-  [...Q.keys()].sort((a,b)=>vicini(Q[b])-vicini(Q[a])||a-b).forEach(i=>{const q=Q[i],gr=gruppo(q);if(gr[0]===q)ETI[i]=etich(q.x,q.y,gr.map(z=>z.nm).join(" · "),600);});
+  // m0.45: le etichette su tutti e tre i passi, un lato per variante (vedi DSLATI). I punti che coincidono hanno un'etichetta
+  // sola, nel lato del primo; il proprio pallino non e' un ostacolo (le distanze vicine sono fatte per girargli attorno)
+  PS.forEach(s=>PP[s].forEach(q=>{q.x=X(q.dd);q.y=Y(q.irr);}));
+  const gruppo=(Q,q)=>Q.filter(z=>Math.abs(z.x-q.x)<2.5&&Math.abs(z.y-q.y)<2.5),dentro=b=>b[0]>=mL&&b[2]<=W-2&&b[1]>=1&&b[3]<=H-mB;
+  const dq=(b,x,y)=>Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-y,0,y-b[3]));   // distanza di un punto dal riquadro dell'etichetta
+  const lega=(b,q,s,gr)=>{const al=PP[s].filter(z=>!gr.includes(z));return al.length?Math.max(0,dq(b,q.x,q.y)-Math.min(...al.map(z=>dq(b,z.x,z.y)))+2)*8:0;};
+  const OBS={};PS.forEach(s=>OBS[s]=OB.slice());
+  const urti=(b,s,gr)=>OBS[s].reduce((a,o)=>a+area(o,b),0)+PP[s].reduce((a,z)=>a+(gr.includes(z)?0:area(bx(z.x,z.y,7.5),b)),0);
+  /* m0.46: sopra, sotto e in diagonale l'etichetta che uscirebbe dai lati scivola dentro il grafico (resta sopra o sotto il
+     punto; ogni px di scivolata costa 2): Min DD, sul bordo sinistro in + Divers., puo' stare in alto a sinistra anche li' */
+  const piazza=(q,w,L,j)=>{let dx=L[0]+j*L[2],x0=q.x+dx-(L[4]==="start"?0:L[4]==="end"?w:w/2),sp=0;const dy=L[1]+j*L[3];
+    if(L[3]){const c=Math.min(Math.max(x0,mL+pad),Math.max(mL+pad,W-2-pad-w));sp=Math.abs(c-x0);dx+=c-x0;x0=c;}
+    return [dx,dy,L[4],[x0-pad,q.y+dy-11-pad,x0+w+pad,q.y+dy+3+pad],sp];};
+  const vicini=k=>PS.reduce((a,s)=>{const q=PP[s].find(z=>z.k===k);return a+(q?PP[s].filter(z=>z!==q&&Math.hypot(z.x-q.x,z.y-q.y)<40).length:0);},0);
+  const ETI={},LATO={};PS.forEach(s=>ETI[s]={});
+  P4.map((_,k)=>k).sort((a,b)=>vicini(b)-vicini(a)||a-b).forEach(k=>{
+    const usi=PS.map(s=>[s,PP[s].find(z=>z.k===k)]).filter(([s,q])=>q&&gruppo(PP[s],q)[0]===q);if(!usi.length)return;
+    let mig=null;
+    DSLATI.forEach((L,li)=>{let c=li*.5+(DSPREF[k]!=null&&DSPREF[k]!==li?300:0);const sc={};
+      for(const [s,q] of usi){const gr=gruppo(PP[s],q),t=gr.map(z=>z.nm).join(" · "),w=larga(t,600);let b=null;
+        for(let j=0;j<3;j++){const p=piazza(q,w,L,j),u=urti(p[3],s,gr),fu=!dentro(p[3]),cc=(fu?1e5:0)+u*50+lega(p[3],q,s,gr)+j*12+p[4]*2;if(!b||cc<b[0])b=[cc,p,t];if(!fu&&!u)break;}
+        c+=b[0];sc[s]=[b[1],b[2]];}
+      if(!mig||c<mig[0])mig=[c,sc,li];});
+    LATO[k]=mig[2];for(const [s] of usi){const [p,t]=mig[1][s];OBS[s].push(p[3]);ETI[s][k]=[...p.slice(0,4),t];}});
+  /* il passo di adesso: ogni punto in un gruppo che si sposta (animaSvg interpola il transform), dentro la lineetta (lunga
+     zero quando l'etichetta e' vicina), il pallino, l'etichetta nel suo gruppo e il bersaglio del tocco */
+  const sfx=(IDS.div?"":" senza diversificatori")+(IDS.sig?"":IDS.div?" senza segnali":" e senza segnali"),Q=PP[kst];
   let pts="";
-  Q.forEach((q,i)=>{const nome=gruppo(q).map(z=>z.nm).join(" · ");
-    pts+=`<g data-m="dp${i}" transform="translate(${q.x.toFixed(2)},${q.y.toFixed(2)})"><circle r="6.3" fill="#174F8F" stroke="var(--carta)" stroke-width="2"/>`+
-      (ETI[i]||"")+`<circle r="12" fill="transparent" data-t="${TIP(nome+sfx,[["rendimento annuo",f(q.irr)+"%"],["drawdown medio",f(q.dd,1)+"%"],["vs iso-rischio",fs(ENG.ecc(q.v,m))]],"")}"/></g>`;});
-  g+=pts+"</g>";animaSvg(svg,g);
+  Q.forEach(q=>{const L=DSLATI[LATO[q.k]||0],[dx,dy,an,b,t]=ETI[kst][q.k]||[L[0],L[1],L[4],null,""];let li="M0 0L0 0";
+    if(b){const nx=Math.min(Math.max(0,b[0]-q.x+pad),b[2]-q.x-pad),ny=Math.min(Math.max(0,b[1]-q.y+pad),b[3]-q.y-pad),d=Math.hypot(nx,ny);
+      if(d>13)li=`M${(nx/d*7.6).toFixed(1)} ${(ny/d*7.6).toFixed(1)}L${(nx*(1-2/d)).toFixed(1)} ${(ny*(1-2/d)).toFixed(1)}`;}
+    const gq=gruppo(Q,q),nome=gq.map(z=>z.nm).join(" · ");
+    const tc=t?gq.map(z=>`<tspan style="fill:var(--k${z.k})">${z.nm}</tspan>`).join('<tspan style="fill:var(--nota)"> · </tspan>'):"";   // m0.46: ogni nome nel suo colore
+    pts+=`<g data-m="dp${q.k}" transform="translate(${q.x.toFixed(2)},${q.y.toFixed(2)})"><path data-m="dk${q.k}" d="${li}" fill="none" style="stroke:var(--nota)" stroke-width="1"/>`+
+      `<circle r="4" style="fill:var(--k${q.k})" stroke="var(--carta)" stroke-width="1.5"/><circle r="5.6" fill="none" style="stroke:var(--k${q.k})" stroke-width="1"/>`+
+      `<g data-m="dl${q.k}" transform="translate(${dx},${dy})"><text text-anchor="${an}" style="font-weight:600;paint-order:stroke;stroke:var(--carta);stroke-width:2px">${tc}</text></g>`+
+      `<circle r="12" fill="transparent" data-t="${TIP(nome+sfx,[["rendimento annuo",f(q.irr)+"%"],["drawdown medio",f(q.dd,1)+"%"],["vs iso-rischio",fs(ENG.ecc(q.v,m))]],"")}"/></g>`;});
+  g+="</g>"+pts;animaSvg(svg,g);
   document.getElementById("dsn0").innerHTML=`Rendimento medio contro drawdown medio. Sopra la linea a puntini si fa meglio di un mix ${AZC()}/bond con lo stesso drawdown.`;
-  document.getElementById("lds").innerHTML=`<span class="ic"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="#174F8F" stroke="var(--carta)" stroke-width="1.5"/></svg></span><span>ROB10, ROB10+ e Min DD</span>`+
+  document.getElementById("lds").innerHTML=`<span class="dsv">${P4.map(([nm],k)=>`<span><svg width="13" height="13" viewBox="-6.5 -6.5 13 13" aria-hidden="true"><circle r="3.4" style="fill:var(--k${k})" stroke="var(--carta)" stroke-width="1.3"/><circle r="5" fill="none" style="stroke:var(--k${k})" stroke-width="1"/></svg>${nm}${DSIN(k,"00")?"":" <small>(solo + Divers.)</small>"}</span>`).join("")}</span>`+
     `<span class="ic"><svg width="16" height="6" viewBox="0 0 16 6"><circle cx="2" cy="3" r="1.6" fill="#0A87C8"/><circle cx="8" cy="3" r="1.6" fill="#0A87C8"/><circle cx="14" cy="3" r="1.6" fill="#0A87C8"/></svg></span><span>frontiera ${AZC()}/bond, ribilanciata ${["solo ai segnali","ogni gennaio","a bande del 10%"][ENG.R()]}</span>`+
-    `<span class="ic"><i style="display:block;width:13px;height:13px;border-radius:3px;background:linear-gradient(135deg,var(--nuv),color-mix(in srgb,var(--nuv) 45%,transparent) 55%,color-mix(in srgb,var(--nuv) 8%,transparent))"></i></span><span>${cv.length?"6,44 milioni di strategie":F0==="attesa"?"nuvola in caricamento…":F0==="manca"?"la nuvola di questa variante non è ancora calcolata":"nuvola nascosta: c'è solo col PAC 100.000 + 2.000 al mese o col PIC 100.000, con le tasse"}</span>`;
-  document.getElementById("nds").innerHTML=`Medie dei ${n} periodi di ${S.h} anni dal 1872, ${ENG.capTesto()}, ${S.tasse?"dopo le tasse":"senza tasse"}. Statiche: le stesse quote senza segnali né diversificatori (fattori, trend following, commodities e difensivi; oro, Treasury, T-bill e pavimento restano). + Segnali: col segnale sull'azionario, sull'oro e sulle commodities. + Divers.: le strategie intere.`;}
+    `<span class="ic"><i style="display:block;width:13px;height:13px;border-radius:3px;background:linear-gradient(135deg,color-mix(in srgb,var(--nuv) ${NUVP(1).toFixed(0)}%,var(--carta)),color-mix(in srgb,var(--nuv) ${NUVP(.45).toFixed(0)}%,var(--carta)) 55%,color-mix(in srgb,var(--nuv) ${NUVP(0).toFixed(0)}%,var(--carta)))"></i></span><span>${cv.length?"6,44 milioni di strategie":F0==="attesa"?"nuvola in caricamento…":F0==="manca"?"la nuvola di questa variante non è ancora calcolata":"nuvola nascosta: c'è solo col PAC 100.000 + 2.000 al mese o col PIC 100.000, con le tasse"}</span>`;
+  document.getElementById("nds").innerHTML=`Medie dei ${n} periodi di ${S.h} anni dal 1872, ${ENG.capTesto()}, ${S.tasse?"dopo le tasse":"senza tasse"}. Statiche: le stesse quote senza segnali né diversificatori (fattori, trend following, commodities e difensivi; oro, Treasury, T-bill e pavimento restano). + Segnali: col segnale sull'azionario, sull'oro e sulle commodities. + Divers.: le strategie intere; Dani c'è solo qui.`;}
 
 /* Le varianti: un radar solo (utente: "S&P, ROB, ROB+, Min DD, Dani"). Sei misure come rapporto con l'azionario, che e'
    l'esagono grigio (fuori e' meglio), come il radar della dashboard. m0.38 (utente): ROB10 sempre in evidenza, contorno
@@ -3990,7 +4081,7 @@ function varInfo(){const svg=document.getElementById("grad");if(!svg)return;
    strategia e arrivano gia' calcolati in dati_m/live/segnali.json; l'allocazione e' quella della strategia dello Studio,
    rifatta qui col motore su dati_m/live/live.json (Live.base e Live.stato di live_v1.js; le quote se l'azionario esce o se
    l'oro cambia con quote() di anteprime/live/stato_live_v1.js, controllata contro il motore). Le carte: LiveMobile di
-   live_m0.42.js. Si ridisegna tornando sulla Live con un'altra strategia */
+   live_m0.44.js. Si ridisegna tornando sulla Live con un'altra strategia */
 var LV={d:null,L:null,chiave:"",carico:0};
 function quoteLive(p,dif,gOn,cOn,q,cash){const tf=(p.tf||0)/100,o=(p.oro||0)/100,c=(p.com||0)/100,b=(p.bond||0)/100,t=(p.tbill||0)/100,
   fe=(p.fat||0)/100,se=(p.set||0)/100,pav=p.S?(p.pav||0)/100:0,gold=o*(o>0?(p.G?gOn:1):0),cm=c*(c>0?(p.C?cOn:1):0),Einv=1-b-t-gold-cm-tf;
@@ -4003,16 +4094,52 @@ function allocLive(w,L){if(w.mix||w.pur)return {statica:true,v:quoteTestata(w,0,
   const gq=BL.gate_q[io+1],gc=BL.gate_cash[io+1]>0,gO=st.oro.prox?1:0,cO=st.com.prox?1:0;
   return {p,dif:st.dif_prox,mesi:st.mesi,oro:st.oro.prox,com:st.com.prox,gate_q:gq,cash:gc,ind:L.ind,
     scen:{oggi:st.prox.map(x=>100*x),difesa:quoteLive(p,true,gO,cO,gq,gc),oro_su:quoteLive(p,st.dif_prox,1,cO,gq,gc),oro_giu:quoteLive(p,st.dif_prox,0,cO,gq,gc)}};}
+/* m0.44 (12/12/2026, utente: "nell'header, sotto il titolo di mettere il nastro che scorre come nella dashboard principale,
+   ed accanto a Live magari un pallino rosso che lampeggia quando il mercato e' aperto"): il nastro coi dati della sera
+   (lv_nastro_voci della v5.76: S&P 500 e oro con la variazione del giorno, distanza dal massimo, 10Y, 3M, Fed, inflazione,
+   core e PPI su 12 mesi, RSI della strategia, CAPE sulla media a 20 anni, rosso sopra +30%; fra parentesi la data dei
+   dati che non sono del giorno). Il pallino pulsa rosso a borsa di New York aperta (lun-ven 9:30-16, 13 nei giorni corti,
+   feste della borsa 2026-2027), grigio fermo se no; si ricontrolla ogni minuto */
+var NYSE_FESTE=["2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25","2026-06-19","2026-07-03","2026-09-07","2026-11-26","2026-12-25",
+  "2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24"],
+  NYSE_CORTI=["2026-11-27","2026-12-24","2027-11-26"];
+function borsaAperta(t){const p={};
+  new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",weekday:"short"})
+    .formatToParts(t||new Date()).forEach(x=>{p[x.type]=x.value;});
+  const g=p.year+"-"+p.month+"-"+p.day,m=60*(+p.hour)+(+p.minute);
+  if(p.weekday==="Sat"||p.weekday==="Sun"||NYSE_FESTE.includes(g))return false;
+  return m>=570&&m<(NYSE_CORTI.includes(g)?780:960);}
+function pallinoLive(){const pt=document.querySelector("#pgLive .lwpt");if(!pt)return;const on=borsaAperta();
+  pt.classList.toggle("on",on);pt.setAttribute("aria-label",on?"borsa di New York aperta":"borsa di New York chiusa");}
+function nastroLive(L,d){
+  const it=(v,k)=>{const a=Math.abs(v).toFixed(k).split(".");return (v<0&&+Math.abs(v).toFixed(k)!==0?"−":"")+a[0].replace(/\B(?=(\d{3})+(?!\d))/g,".")+(a[1]?","+a[1]:"");};
+  const sg=(v,k)=>(v>0&&+v.toFixed(k)!==0?"+":"")+it(v,k),fr=x=>x>1e-12?"↑":x<-1e-12?"↓":"→",cl=x=>x>1e-12?"lwsu":x<-1e-12?"lwgiu":"";
+  const ul=s=>[s.c[s.c.length-1],s.c[s.c.length-2]],mm=s=>s?"("+s.slice(5,7)+"/"+s.slice(0,4)+")":"",V=[];
+  const [sp,sp1]=ul(L.giorni.sp),vs=100*(sp/sp1-1),ath=Math.max(L.nastro.ath,sp);
+  V.push(["S&amp;P 500",it(sp,0),sg(vs,2)+"% "+fr(vs),cl(vs),""],["ATH",it(ath,0),sg(100*(sp/ath-1),1)+"%",sp<ath?"lwamb":"lwsu",""]);
+  const [go,go1]=ul(L.giorni.oro),vo=100*(go/go1-1);V.push(["oro",it(go,0),sg(vo,2)+"% "+fr(vo),cl(vo),""]);
+  [["10Y","y10"],["3M","y3"]].forEach(([e,k])=>{const [v,p]=ul(L.giorni[k]),dv=Math.round(100*(v-p))/100;   // freccia e colore sulla variazione che si legge
+    V.push([e,it(v,2)+"%",sg(dv,2)+" "+fr(dv),cl(dv),""]);});
+  const fd=L.nastro.fed;if(fd&&fd.length===2)V.push(["Fed",it(fd[0],2)+"-"+it(fd[1],2)+"%","","","("+L.nastro.fed_data.slice(8,10)+"/"+L.nastro.fed_data.slice(5,7)+")"]);
+  V.push(["inflazione",it(L.nastro.cpi12,2)+"%","","",mm(L.nastro.cpi_mese)],["core",it(L.nastro.core12,2)+"%","","",mm(L.nastro.core_mese)]);
+  if(L.ind.com&&L.ind.com.ppi12!=null)V.push(["PPI",it(L.ind.com.ppi12,2)+"%","","",mm(L.ind.com.ppi_mese)]);
+  const st=d.sp.storia,r=st[st.length-1].RSI,r1=st[st.length-2].RSI;V.push(["RSI",it(r,0),fr(r-r1),"",""]);
+  V.push(["CAPE",sg(L.ind.cape_rel,0)+"% ("+it(L.ind.cape,1)+")","",L.ind.cape_rel>30?"lwgiu":"",""]);
+  const giro=V.map(([e,v,x,c,t])=>`<span class="lwnv"><span class="lwne">${e}</span><b>${v}</b>${x?`<span${c?` class="${c}"`:""}>${x}</span>`:""}${t?`<span class="lwnd">${t}</span>`:""}</span>`).join("");
+  return `<div class="lwna" role="marquee" aria-label="Dati di mercato, tocca per fermare"><div class="lwna-in" style="--durata:${4*V.length+8}s"><span class="lwna-g">${giro}</span><span class="lwna-g" aria-hidden="true">${giro}</span></div></div>`;}
 var MESILV=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 function paginaLive(){const el=document.querySelector("#pgLive .pgc"),k=ENG.chiave(S.w);
   const disegna=()=>{LV.chiave=k;const nome=ENG.nome(S.w),[a,m,g]=LV.d.oggi.split("-").map(Number);
-    document.querySelector("#pgLive .ptst small").textContent=`${nome} · chiusura del ${g} ${MESILV[m-1]} ${a}`;
+    document.querySelector("#pgLive .ptst small").textContent=`${nome} · chiusura ${[1,8,11].includes(g)?"dell'":"del "}${g} ${MESILV[m-1]} ${a}`;
     const D={sp:LV.d.sp,oro:LV.d.oro,com:LV.d.com,alloc:allocLive(S.w,LV.L),nome};
     requestAnimationFrame(()=>LiveMobile.monta(el,D));};   // dopo che la pagina e' visibile: i grafici si misurano larghi
   if(LV.d){if(LV.chiave!==k)disegna();return;}
   if(LV.carico)return;LV.carico=1;el.innerHTML='<div class="nota inota">Carico i dati della Live…</div>';
   Promise.all(["segnali","live"].map(f=>fetch("dati_m/live/"+f+".json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})))
-    .then(([d,L])=>{LV.d=d;LV.L=L;disegna();})
+    .then(([d,L])=>{LV.d=d;LV.L=L;disegna();
+      const n=document.querySelector("#pgLive .lwnas");n.innerHTML=nastroLive(L,d);   // m0.44: il nastro, una volta sola
+      n.firstChild.addEventListener("click",e=>e.currentTarget.classList.toggle("ferma"));
+      pallinoLive();setInterval(pallinoLive,60000);})
     .catch(()=>{LV.carico=0;el.innerHTML='<div class="nota inota">I dati della Live non arrivano: serve la rete. Riprova tornando su questa pagina.</div>';});}
 
 tutto();
@@ -4020,7 +4147,7 @@ pagIniz();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.42";
+const VNUM="m0.46";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

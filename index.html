@@ -291,7 +291,7 @@ html:not(.nbvia) .nuova{bottom:calc(var(--nbh) + var(--nbp) + 12px)}
 .ixtesta .ixtr{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ixbt{display:flex;gap:6px;flex:none}
 .ixic{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;background:var(--blut);color:var(--blu);padding:6px 11px 6px 9px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
-.ixic svg,.ixrow svg{flex:none}
+.ixic svg{flex:none}
 .ixtl .ipas{position:relative}
 .ixtl .ipas:not(:last-child)::before{content:"";position:absolute;left:12.25px;top:30px;bottom:-12px;width:1.5px;background:var(--blut)}
 .ixmet ul{margin:6px 0 0;padding-left:18px}
@@ -308,14 +308,6 @@ html:not(.nbvia) .nuova{bottom:calc(var(--nbh) + var(--nbp) + 12px)}
 .ixb>div>div{padding:2px 16px 18px}
 .ixap>.ixb{grid-template-rows:1fr}
 .ixlab{margin:26px 4px -6px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--nota)}
-.carta.ixori{padding:4px 16px}
-.ixrow{width:100%;display:flex;align-items:center;gap:12px;border:0;border-top:1px solid var(--fil);background:none;padding:11px 0;font-family:inherit;text-align:left;color:var(--testo);cursor:pointer}
-.ixrow:first-child{border-top:0}
-.ixrow>i:first-child{flex:none;width:34px;height:34px;border-radius:999px;background:var(--blut);color:var(--blu);display:flex;align-items:center;justify-content:center}
-.ixrow>span{flex:1;min-width:0}
-.ixrow b{display:block;font-size:14px;font-weight:600}
-.ixrow small{display:block;font-size:12.5px;color:var(--nota)}
-.ixrow .chev{color:var(--blu);font-size:20px;font-style:normal}
 @media (prefers-reduced-motion:reduce){.ixb,.ixh .chev{transition:none}}
 #cds .lng{margin:10px 0 8px}#cds .lng button{font-size:12.5px}
 /* m0.41: radar delle varianti (anteprime/info/radar_v3.html, scheda 2). Tinte in VAR4: ROB10, ROB10+, Min DD, Dani;
@@ -828,7 +820,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
 </main>
 <section class="pag" id="pgInfo" aria-label="Info"><div class="ptst ixtesta"><div><div class="ixtr"><div><b>Info</b><small>il progetto e le prove</small></div><div class="ixbt"><button class="ixic" type="button" data-gui="tour"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>Tour</button><button class="ixic" type="button" data-gui="gloss"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>Glossario</button></div></div></div></div><div class="pgc"><div class="carta ixtl" id="cpro"></div><div class="carta ixcol" id="ixcom"><button class="ixh" type="button" aria-expanded="false"><span><b>Come funziona</b><small>i dati, il segnale, le sofisticazioni</small></span><i class="chev">›</i></button><div class="ixb"><div><div id="ccom"></div></div></div></div><div class="carta" id="cds"></div><div class="carta" id="cvar"></div><div class="ixlab">Per approfondire</div><button class="apri inf" id="bbe"><span>Bear market e regimi macro</span><span class="chev">›</span></button>
 <div class="carta" id="cbe" style="display:none"><div id="beco"></div></div>
-<button class="apri inf" id="bles"><span>Lezioni dalla storia</span><span class="chev">›</span></button><div class="carta" id="cles" style="display:none"></div><div class="ixlab">Per orientarsi</div><div class="carta ixori"><button class="ixrow" type="button" data-gui="tour"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg></i><span><b>Tour guidato</b><small>i passi della pagina Strategia</small></span><i class="chev">›</i></button><button class="ixrow" type="button" data-gui="gloss"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg></i><span><b>Glossario</b><small>le parole della strategia, una per una</small></span><i class="chev">›</i></button></div></div></section>
+<button class="apri inf" id="bles"><span>Lezioni dalla storia</span><span class="chev">›</span></button><div class="carta" id="cles" style="display:none"></div></div></section>
 <section class="pag" id="pgLive" aria-label="Live"><div class="ptst"><div><b>Live<i class="lwpt" role="img" aria-label="borsa di New York"></i></b><small>i dati della sera</small><div class="lwnas"></div></div></div><div class="pgc"></div></section>
 <nav class="nbar" id="nbar" aria-label="Pagine"><div class="nbi"><i class="npl"></i><button data-p="info"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>Info</span></button><button data-p="studio" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 14.5l3.5-4 3 2.5 4.5-6"/></svg><span>Strategia</span></button><button data-p="live"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/></svg><span>Live</span></button></div></nav>
 <div id="tip"></div>
@@ -846,7 +838,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione mobile m0.50 · motore e dati della dashboard v0.38</div>
+  <div class="ver" id="ver">versione mobile m0.52 · motore e dati della dashboard v0.38</div>
   <div class="maniglia"></div>
 </div>
 <script src="dati/base.js"></script>
@@ -3946,8 +3938,7 @@ function infoStatico(){if(INFOK)return;INFOK=1;
     `<div class="kpi ivk"></div><div class="nota ivn" style="margin-top:10px"></div></div>`;
   document.getElementById("cles").innerHTML=`<div class="nota" style="margin-bottom:4px">Le regolarità economiche che i risultati della strategia mettono in luce: ognuna verificata sui dati, non assunta.</div>`+
     ILEZ.map(([t,b],i)=>`<div class="lez"><button class="lzh" type="button"><i>${i+1}</i><span>${t}</span><span class="chev">›</span></button><div class="lzb"><div><div class="ip">${b}</div></div></div></div>`).join("");
-  // m0.50: la Guida non c'e' piu': tour e glossario dalla testata e da Per orientarsi (data-gui, sotto); i passi del tour contati
-  document.querySelector('#pgInfo .ixrow[data-gui="tour"] small').textContent=PASSI.length+" passi nella pagina Strategia";
+  // m0.50: la Guida non c'e' piu'; m0.52: tour e glossario solo dai pulsanti della testata (data-gui, sotto), Per orientarsi tolta
   document.querySelectorAll("#dsk button").forEach(b=>b.onclick=()=>{IDS.div=+b.dataset.st[0];IDS.sig=+b.dataset.st[1];dsInfo();});
   document.querySelectorAll("#ivs button").forEach(b=>b.onclick=()=>{IV=b.dataset.v;varInfo();});
   document.querySelector("#ivc .ivb").onclick=()=>{IVM=1-IVM;varBarre();};
@@ -3994,8 +3985,11 @@ const dsVar=(w,d,s)=>{const o={...w};if(!d)DSDIV.forEach(k=>o[k]=0);if(!s){o.S=0
    alto ma in alto a sinistra"): il pallino col bordo della carta e l'anello del suo colore (raggio 4 e 5,6: fuori tutto 6,1
    come il pallino della m0.45), le etichette del colore della variante con l'alone di 2 px (prima 3, del colore del testo);
    DSPREF: ROB10+ e Min DD in alto a sinistra (gli altri lati costano 300, quanto 6 px quadrati d'urto), finche' ci stanno */
+/* m0.51 (utente: "ingrandisci i punti delle varianti in design space come in rendimento e rischio"): il pallino come la
+   strategia di Rendimento e rischio, raggio 6 col bordo di 2,2 e anello di 8,3 largo 1,4 (fuori tutto 9); le distanze delle
+   etichette e l'ingombro dei pallini crescono di 3 px (prima 6,1 di fuori tutto) */
 const DSPREF={1:6,2:6};
-const DSLATI=[[9,4,8,0,"start"],[-9,4,-8,0,"end"],[0,-11,0,-8,"middle"],[0,19,0,8,"middle"],[6,-8,4,-7,"start"],[6,17,4,7,"start"],[-6,-8,-4,-7,"end"],[-6,17,-4,7,"end"]];
+const DSLATI=[[12,4,8,0,"start"],[-12,4,-8,0,"end"],[0,-14,0,-8,"middle"],[0,22,0,8,"middle"],[9,-11,4,-7,"start"],[9,20,4,7,"start"],[-9,-11,-4,-7,"end"],[-9,20,-4,7,"end"]];
 const DSIN=(k,s)=>k<3||s==="11";   // Dani, la quarta di VAR4, solo nelle strategie intere
 function dsInfo(){const svg=document.getElementById("gds");if(!svg)return;
   const W=340,H=250,mL=34,mR=10,mT=10,mB=30,PW=W-mL-mR,PH=H-mT-mB,m=maschera(S.h,"tutte",0),n=m.filter(Boolean).length;
@@ -4041,7 +4035,7 @@ function dsInfo(){const svg=document.getElementById("gds");if(!svg)return;
   const dq=(b,x,y)=>Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-y,0,y-b[3]));   // distanza di un punto dal riquadro dell'etichetta
   const lega=(b,q,s,gr)=>{const al=PP[s].filter(z=>!gr.includes(z));return al.length?Math.max(0,dq(b,q.x,q.y)-Math.min(...al.map(z=>dq(b,z.x,z.y)))+2)*8:0;};
   const OBS={};PS.forEach(s=>OBS[s]=OB.slice());
-  const urti=(b,s,gr)=>OBS[s].reduce((a,o)=>a+area(o,b),0)+PP[s].reduce((a,z)=>a+(gr.includes(z)?0:area(bx(z.x,z.y,7.5),b)),0);
+  const urti=(b,s,gr)=>OBS[s].reduce((a,o)=>a+area(o,b),0)+PP[s].reduce((a,z)=>a+(gr.includes(z)?0:area(bx(z.x,z.y,10.5),b)),0);
   /* m0.46: sopra, sotto e in diagonale l'etichetta che uscirebbe dai lati scivola dentro il grafico (resta sopra o sotto il
      punto; ogni px di scivolata costa 2): Min DD, sul bordo sinistro in + Divers., puo' stare in alto a sinistra anche li' */
   const piazza=(q,w,L,j)=>{let dx=L[0]+j*L[2],x0=q.x+dx-(L[4]==="start"?0:L[4]==="end"?w:w/2),sp=0;const dy=L[1]+j*L[3];
@@ -4064,16 +4058,16 @@ function dsInfo(){const svg=document.getElementById("gds");if(!svg)return;
   let pts="";
   Q.forEach(q=>{const L=DSLATI[LATO[q.k]||0],[dx,dy,an,b,t]=ETI[kst][q.k]||[L[0],L[1],L[4],null,""];let li="M0 0L0 0";
     if(b){const nx=Math.min(Math.max(0,b[0]-q.x+pad),b[2]-q.x-pad),ny=Math.min(Math.max(0,b[1]-q.y+pad),b[3]-q.y-pad),d=Math.hypot(nx,ny);
-      if(d>13)li=`M${(nx/d*7.6).toFixed(1)} ${(ny/d*7.6).toFixed(1)}L${(nx*(1-2/d)).toFixed(1)} ${(ny*(1-2/d)).toFixed(1)}`;}
+      if(d>16)li=`M${(nx/d*10.6).toFixed(1)} ${(ny/d*10.6).toFixed(1)}L${(nx*(1-2/d)).toFixed(1)} ${(ny*(1-2/d)).toFixed(1)}`;}
     const gq=gruppo(Q,q),nome=gq.map(z=>z.nm).join(" · ");
     const tc=t?gq.map(z=>`<tspan style="fill:var(--k${z.k})">${z.nm}</tspan>`).join('<tspan style="fill:var(--nota)"> · </tspan>'):"";   // m0.46: ogni nome nel suo colore
     pts+=`<g data-m="dp${q.k}" transform="translate(${q.x.toFixed(2)},${q.y.toFixed(2)})"><path data-m="dk${q.k}" d="${li}" fill="none" style="stroke:var(--nota)" stroke-width="1"/>`+
-      `<circle r="4" style="fill:var(--k${q.k})" stroke="var(--carta)" stroke-width="1.5"/><circle r="5.6" fill="none" style="stroke:var(--k${q.k})" stroke-width="1"/>`+
+      `<circle r="6" style="fill:var(--k${q.k})" stroke="var(--carta)" stroke-width="2.2"/><circle r="8.3" fill="none" style="stroke:var(--k${q.k})" stroke-width="1.4"/>`+
       `<g data-m="dl${q.k}" transform="translate(${dx},${dy})"><text text-anchor="${an}" style="font-weight:600;paint-order:stroke;stroke:var(--carta);stroke-width:2px">${tc}</text></g>`+
       `<circle r="12" fill="transparent" data-t="${TIP(nome+sfx,[["rendimento annuo",f(q.irr)+"%"],["drawdown medio",f(q.dd,1)+"%"],["vs iso-rischio",fs(ENG.ecc(q.v,m))]],"")}"/></g>`;});
   g+="</g>"+pts;animaSvg(svg,g);
   document.getElementById("dsn0").innerHTML=`Rendimento medio contro drawdown medio. Sopra la linea a puntini si fa meglio di un mix ${AZC()}/bond con lo stesso drawdown.`;
-  document.getElementById("lds").innerHTML=`<span class="dsv">${P4.map(([nm],k)=>`<span><svg width="13" height="13" viewBox="-6.5 -6.5 13 13" aria-hidden="true"><circle r="3.4" style="fill:var(--k${k})" stroke="var(--carta)" stroke-width="1.3"/><circle r="5" fill="none" style="stroke:var(--k${k})" stroke-width="1"/></svg>${nm}</span>`).join("")}</span>`+
+  document.getElementById("lds").innerHTML=`<span class="dsv">${P4.map(([nm],k)=>`<span><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="4" style="fill:var(--k${k})" stroke="var(--carta)" stroke-width="1.5"/><circle r="6" fill="none" style="stroke:var(--k${k})" stroke-width="1"/></svg>${nm}</span>`).join("")}</span>`+
     `<span class="ic"><svg width="16" height="6" viewBox="0 0 16 6"><circle cx="2" cy="3" r="1.6" fill="#0A87C8"/><circle cx="8" cy="3" r="1.6" fill="#0A87C8"/><circle cx="14" cy="3" r="1.6" fill="#0A87C8"/></svg></span><span>frontiera ${AZC()}/bond, ribilanciata ${["solo ai segnali","ogni gennaio","a bande del 10%"][ENG.R()]}</span>`+
     `<span class="ic"><i style="display:block;width:13px;height:13px;border-radius:3px;background:linear-gradient(135deg,color-mix(in srgb,var(--nuv) ${NUVP(1).toFixed(0)}%,var(--carta)),color-mix(in srgb,var(--nuv) ${NUVP(.45).toFixed(0)}%,var(--carta)) 55%,color-mix(in srgb,var(--nuv) ${NUVP(0).toFixed(0)}%,var(--carta)))"></i></span><span>${cv.length?"6,44 milioni di strategie":F0==="attesa"?"nuvola in caricamento…":F0==="manca"?"la nuvola di questa variante non è ancora calcolata":"nuvola nascosta: c'è solo col PAC 100.000 + 2.000 al mese o col PIC 100.000, con le tasse"}</span>`;
   // m0.49 (utente: "da design space togli (solo + Divers.) dopo Dani, la descrizione dopo il grafico e' appiccicata a 'max
@@ -4210,7 +4204,7 @@ pagIniz();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="m0.50";
+const VNUM="m0.52";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");

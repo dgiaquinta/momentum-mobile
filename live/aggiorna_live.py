@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """I DATI DELLA LIVE, ogni sera dopo la chiusura di Wall Street (11/12/2026, tappa 1; v2 per la GitHub Action).
 
+v5 (16/12): nel nastro anche l'ATH dell'oro (ath_oro, ath_oro_data).
 v4 (16/12): mai tornare indietro (se una serie finisce prima che nel file pubblicato, il file resta quello di prima) e,
 quando Yahoo prima dell'apertura non ha la barra della seduta precedente, la si prende dalla sua testata (regularMarketTime/
 Price): il 16/12 le corse delle 5 di New York avevano riportato la Live dal 15 al 14/12.
@@ -633,6 +634,13 @@ def costruisci(a):
                       fed_data=str(fu.index[-1].date()), ath=num(sp.max()), ath_data=str(sp.idxmax().date()))
     except Exception as e:
         avvisi.append("nastro: %s" % str(e)[:80])
+    # v5 (16/12/2026, utente: "Anche per l'oro comunque metterei l'ATH"): il massimo delle chiusure dell'oro (GC=F, 11 anni:
+    # i massimi di prima, 1980 e 2011, sono sotto i prezzi di oggi) per il nastro della mobile
+    try:
+        po = px_o[px_o.index <= oggi]
+        nastro.update(ath_oro=num(po.max()), ath_oro_data=str(po.idxmax().date()))
+    except Exception as e:
+        avvisi.append("ATH dell'oro: %s" % str(e)[:80])
 
     return dict(versione=VER, creato=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
                 oggi=str(oggi.date()), mobili=True, i0=n_cal, mesi_mobili=len(bordi), base_fine=B["date"][-1],

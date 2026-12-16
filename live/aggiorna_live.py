@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """I DATI DELLA LIVE, ogni sera dopo la chiusura di Wall Street (11/12/2026, tappa 1; v2 per la GitHub Action).
 
+v4 (16/12): mai tornare indietro (se una serie finisce prima che nel file pubblicato, il file resta quello di prima) e,
+quando Yahoo prima dell'apertura non ha la barra della seduta precedente, la si prende dalla sua testata (regularMarketTime/
+Price): il 16/12 le corse delle 5 di New York avevano riportato la Live dal 15 al 14/12.
 v3 (11/12): anche i LIVELLI DI PREZZO di oro e commodities (non dipendono dalla strategia): a che prezzo di oggi
 cambierebbe la regola per il mese che comincia oggi e, una volta cambiata, a che prezzo del mese dopo tornerebbe
 indietro (_tattico_calcolo della v5.76 sui mesi mobili); e da quanti mesi mobili dura lo stato. Il resto come la v2.
@@ -54,6 +57,7 @@ ANNI_MOBILI = 10         # i mesi mobili coprono gli ultimi 10 anni, come i dati
 UA = {"User-Agent": "Mozilla/5.0"}
 NY = "America/New_York"
 # ora di New York (decimale) dopo la quale la barra del giorno e' definitiva; il future sull'oro chiude alle 17
+AVVISI_Y = []          # v4: sedute ricostruite dalla testata di Yahoo, finiscono negli avvisi
 CHIUSURA_NY = {"^GSPC": 16.25, "^TNX": 16.25, "^IRX": 16.25, "PDBC": 16.25, "GC=F": 17.25}
 
 
@@ -99,6 +103,19 @@ def yahoo(ticker, cache=None):
     if len(df) and df.index[-1] >= ora.tz_localize(None).normalize() and \
             ora.hour + ora.minute / 60 < CHIUSURA_NY.get(ticker, 16.25):
         df = df.iloc[:-1]                                    # seduta in corso: la barra non e' una chiusura
+    # v4 (16/12/2026): prima dell'apertura Yahoo a volte da' la barra di oggi (che si toglie qui sopra) SENZA quella della
+    # seduta precedente: il 16/12 alle 5 di New York mancava il 15/12 in tutte le serie e la Live era tornata al 14. Se
+    # l'ultima seduta chiusa che Yahoo riporta in testa (regularMarketTime/Price) e' piu' recente dell'ultima barra, la si
+    # aggiunge con quei valori (massimo e minimo del giorno se ci sono)
+    m = r["meta"]; t, px = m.get("regularMarketTime"), m.get("regularMarketPrice")
+    if t and px:
+        tm = pd.Timestamp(t, unit="s", tz="UTC").tz_convert(tz); g = tm.tz_localize(None).normalize()
+        chiusa = g < ora.tz_convert(tz).tz_localize(None).normalize() or \
+            tm.tz_convert(NY).hour + tm.tz_convert(NY).minute / 60 >= CHIUSURA_NY.get(ticker, 16.25)
+        if chiusa and (not len(df) or g > df.index[-1]) and g.weekday() < 5:
+            hi, lo = m.get("regularMarketDayHigh") or px, m.get("regularMarketDayLow") or px
+            df.loc[g] = dict(open=df["close"].iloc[-1] if len(df) else px, high=hi, low=lo, close=px, adj=px)
+            AVVISI_Y.append("%s: seduta del %s presa dalla testata di Yahoo (mancava fra le barre)" % (ticker, g.date()))
     return df
 
 
@@ -619,7 +636,7 @@ def costruisci(a):
 
     return dict(versione=VER, creato=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
                 oggi=str(oggi.date()), mobili=True, i0=n_cal, mesi_mobili=len(bordi), base_fine=B["date"][-1],
-                fonti=fonti, avvisi=avvisi, coda=coda, grezzi=grezzi, ind=ind, nastro=nastro, giorni=giorni)
+                fonti=fonti, avvisi=avvisi + AVVISI_Y, coda=coda, grezzi=grezzi, ind=ind, nastro=nastro, giorni=giorni)
 
 
 def main():
@@ -636,6 +653,16 @@ def main():
     out = costruisci(a)
     try:                                                     # uguale a quello che c'e' gia'? allora non si tocca
         vecchio = json.load(open(a.uscita, encoding="utf-8"))
+        # v4 (16/12/2026): mai tornare indietro. Se una serie finisce prima che nel file gia' pubblicato (Yahoo senza
+        # l'ultima seduta, come il 16/12 alle 5 di New York), il file resta quello di prima
+        ind = lambda d: {k: (v.get("d") or [""])[-1] for k, v in (d.get("giorni") or {}).items() if isinstance(v, dict)}
+        nuovo, prima = ind(out), ind(vecchio)
+        dietro = [k for k in prima if k in nuovo and nuovo[k] < prima[k]]
+        if out["oggi"] < vecchio.get("oggi", "") or dietro:
+            print("%s: NON riscritto, i dati nuovi sono piu' vecchi di quelli pubblicati (chiusura %s contro %s; serie "
+                  "indietro: %s). Yahoo senza l'ultima seduta?" % (os.path.basename(a.uscita), out["oggi"], vecchio.get("oggi"),
+                  ", ".join("%s %s<%s" % (k, nuovo[k], prima[k]) for k in dietro) or "nessuna"))
+            return
         if {k: v for k, v in vecchio.items() if k != "creato"} == \
                 json.loads(json.dumps({k: v for k, v in out.items() if k != "creato"}, allow_nan=False)):
             print("%s: invariato (chiusura del %s), non riscritto" % (os.path.basename(a.uscita), out["oggi"]))

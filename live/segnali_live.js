@@ -1,4 +1,22 @@
-/* I segnali della Live della mobile, ogni sera nel job di GitHub (12/12/2026, utente: "sistema il job serale"). Dopo
+/* v3 (17/12/2026, utente: "Sì" alla pubblicazione): come la v2, ma nel controllo delle righe mensili l'RSI ha tolleranza 1e-3
+   (momentum, media e Δ drawdown restano a 1e-5). Sui dati del 16/12 la v2 si fermava: RSI del 16/2/2027 diverso di 2e-5,
+   perche' le chiusure giornaliere di live.json hanno 2 decimali e i mesi mobili della coda 4. Lo scarto massimo si scrive nel
+   riassunto in fondo.
+   v2 (17/12/2026, utente: "quando dici 15 febbraio 2027 se resta fermo, a me pare che il punto in cui intercetta soglia e
+   segnale sia poco prima, perche' non calcoliamo il giorno preciso al posto che saltare di mese in mese a partire dalla data
+   odierna?", poi "Procedi"): il segnale GIORNO PER GIORNO a prezzo fermo, per l'azionario e per l'oro. Ogni sera la Live
+   rilegge il segnale sui mesi mobili che finiscono quel giorno: per ogni giorno di borsa dei prossimi sei mesi qui si rifanno
+   momentum, media, RSI e Δ drawdown su quei mesi (le ultime W+1 righe dalle chiusure giornaliere, dopo oggi il prezzo fermo;
+   prima le righe della base). Poi la regola della macchina sullo stato del giorno prima, dalla decisione di oggi: uscita se
+   valgono le tre condizioni d'uscita, rientro se in difesa valgono le tre di rientro. Il primo cambio e' il giorno in cui la
+   Live, a prezzo fermo, darebbe il segnale (prima il mese mobile dopo). Solo campi in piu', la pagina di prima non cambia:
+   - incroci.fermo.giorni: [data, m, MS] diventa [data, m, MS, RSI, DDD, stato del giorno, decisione alla chiusura];
+   - fermo.cambi: i giorni in cui la decisione cambia, come le righe {d, m, MS, RSI, DDD, af, af1};
+   - fermo.righe[k].afg e af1g: lo stato delle righe mensili col percorso giornaliero (dal giorno di borsa prima) e la
+     decisione con gli indicatori della riga.
+   I giorni sono quelli di borsa di New York (festivi compresi: nei festivi la Live non rilegge il segnale). Controlli: il
+   giorno di oggi e i giorni delle righe mensili tornano gli indicatori delle righe (a 1e-5), altrimenti lo script si ferma.
+   La v1 (12/12/2026, utente: "sistema il job serale"). I segnali della Live della mobile, ogni sera nel job di GitHub. Dopo
    aggiorna_live.py: dalle stesse base.js e live.json scrive in USCITA/segnali.json le schede dei segnali, uguali per ogni
    strategia, e copia live.json accanto (USCITA/live.json), cosi' la pagina legge sempre una coppia della stessa chiusura;
    l'allocazione della strategia la rifa' il telefono. Porting di anteprime/live/segnale_dati_v3.js (azionario) e
@@ -37,6 +55,74 @@ const infl = Math.pow(BL.CPI[io] / BL.CPI[io - 12], 1 / 12);         // ritmo de
 const qtl = (v, q) => { const s = v.slice().sort((a, b) => a - b), x = q * (s.length - 1), i = Math.floor(x); return s[i] + (x - i) * (s[Math.min(i + 1, s.length - 1)] - s[i]); };
 const Q = [0.1, 0.25, 0.5, 0.75, 0.9], col = (V, k) => V.map((r) => r[k]), K = 6;
 const cambiaDi = (R) => { const k = R.findIndex((x) => x.af1 !== R[0].af); return k < 0 ? null : k; };
+/* v2: i giorni di borsa di New York (il COMEX dell'oro chiude negli stessi): capodanno (di sabato non si recupera), Martin
+   Luther King e Presidents' Day (terzi lunedi' di gennaio e febbraio), venerdi' santo, Memorial Day (ultimo lunedi' di maggio),
+   Juneteenth, 4 luglio, Labor Day (primo lunedi' di settembre), Thanksgiving (quarto giovedi' di novembre), Natale; di sabato
+   il venerdi' prima, di domenica il lunedi' dopo */
+function pasqua(a) {   // la domenica di Pasqua (algoritmo gregoriano anonimo)
+  const A = a % 19, b = Math.floor(a / 100), c = a % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * A + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((A + 11 * h + 22 * l) / 451), x = h + l - 7 * m + 114;
+  return Date.UTC(a, Math.floor(x / 31) - 1, (x % 31) + 1);
+}
+const FESTE = new Map();
+function feste(a) {
+  if (FESTE.has(a)) return FESTE.get(a);
+  const G1 = 864e5, d = (m, g) => Date.UTC(a, m - 1, g), wd = (t) => new Date(t).getUTCDay();
+  const nLun = (m, n) => { let t = d(m, 1); while (wd(t) !== 1) t += G1; return t + 7 * (n - 1) * G1; };
+  const uLun = (m) => { let t = d(m + 1, 1) - G1; while (wd(t) !== 1) t -= G1; return t; };
+  const oss = (t) => (wd(t) === 6 ? t - G1 : wd(t) === 0 ? t + G1 : t);
+  const cap = d(1, 1), ny = wd(cap) === 0 ? cap + G1 : wd(cap) === 6 ? null : cap;
+  let tg = d(11, 1); while (wd(tg) !== 4) tg += G1; tg += 21 * G1;
+  const s = new Set([ny, nLun(1, 3), nLun(2, 3), pasqua(a) - 2 * G1, uLun(5), oss(d(6, 19)), oss(d(7, 4)), nLun(9, 1), tg, oss(d(12, 25))]
+    .filter((x) => x != null));
+  FESTE.set(a, s);
+  return s;
+}
+const borsa = (t) => { const w = new Date(t).getUTCDay(); return w !== 0 && w !== 6 && !feste(new Date(t).getUTCFullYear()).has(t); };
+/* la riga mobile della base che contiene il giorno t (la prima che finisce da t in poi), col suo CPI e il suo dividendo; dopo
+   oggi il CPI al ritmo degli ultimi 12 mesi, riga mobile per riga mobile come estesa() */
+const ANC = []; for (let r = BL.i0; r <= io; r++) ANC.push([tms(BL.date[r]), BL.CPI[r], L.grezzi.Dividend[r - BL.i0]]);
+const FUT = Array.from({ length: K + 1 }, (_, k) => tms(dopo(k)));
+function rigaDi(t) { let lo = 0, hi = ANC.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (ANC[m][0] >= t) hi = m; else lo = m + 1; } return ANC[lo]; }
+function cpiDi(t) {
+  if (t <= FUT[0]) return rigaDi(t)[1];
+  let k = 1; while (k < FUT.length - 1 && FUT[k] < t) k++; return BL.CPI[io] * Math.pow(infl, k);
+}
+const W = 23;                                                // v2: le righe mobili dalle chiusure giornaliere sono W+1
+const primaRiga = (s) => { let j = BL.i0; while (j <= io && BL.date[j] < s) j++; return j; };   // la prima riga della base dal giorno s
+/* la regola della macchina (macchina() del motore, tattica() dell'oro) su uno stato: esce se valgono le tre d'uscita, rientra
+   se in difesa valgono le tre di rientro, se no resta */
+const regola = (s, u, ms, rsi, ddd) => (ms < s.to && ddd < 0 && rsi < s.ro ? 1 : u === 1 && ms > s.ti && ddd > 0 && rsi > s.ri ? 0 : u);
+/* il percorso giornaliero dello stato: gg = incroci.fermo.giorni, V = gli indicatori non arrotondati, R = le righe mensili */
+function statiGiorni(gg, V, R, s) {
+  let u = R[0].af1; const cambi = [];
+  gg.forEach((x, i) => {
+    if (i === 0) { x.push(R[0].af, R[0].af1); return; }
+    const v = regola(s, u, V[i][1], V[i][2], V[i][3]);
+    x.push(u, v);
+    if (v !== u) cambi.push({ d: x[0], m: x[1], MS: x[2], RSI: x[3], DDD: x[4], af: u, af1: v });
+    u = v;
+  });
+  R.forEach((r, k) => {
+    if (k === 0) { r.afg = r.af; r.af1g = r.af1; return; }
+    let j = gg.length - 1; while (j > 0 && gg[j][0] >= r.d) j--;
+    r.afg = gg[j][6]; r.af1g = regola(s, r.afg, r.MS, r.RSI, r.DDD);
+  });
+  return cambi;
+}
+/* i controlli: il giorno di oggi e i giorni di borsa delle righe mensili devono tornare gli indicatori delle righe. v3: l'RSI
+   a 1e-3 (le chiusure giornaliere hanno 2 decimali, la coda 4: sull'RSI fa qualche 1e-5), il resto a 1e-5 */
+const SCARTI = {};
+function controllo(nome, gg, R) {
+  const mx = SCARTI[nome] = [0, 0, 0, 0];
+  R.forEach((r) => {
+    const x = gg.find((y) => y[0] === r.d); if (!x) return;
+    const d = [Math.abs(x[1] - r.m), Math.abs(x[2] - r.MS), Math.abs(x[3] - r.RSI), Math.abs(x[4] - r.DDD)];
+    d.forEach((v, i) => { mx[i] = Math.max(mx[i], v); });
+    if (Math.max(d[0], d[1], d[3]) > 1e-5 || d[2] > 1e-3) throw new Error(nome + ": il giorno " + r.d + " non torna la riga mensile " + d);
+  });
+}
 
 /* ======================= l'azionario: ROB10 col motore della dashboard ======================= */
 const SIG = { pm: 10, pr: 3, psm: 6, ri: 70, ro: 50, ti: -0.28, to: 0.06 };
@@ -102,7 +188,7 @@ const prezzoSp = (s) => { if (s > L.oggi) return p0; let lo = 0, hi = gd.length 
 function incroci(valore, n, pm, psm, su, sT, fine) {
   const inc = { m0: null, ms0: null, msT: null }, gg = [], oltre = (x, s) => (su ? x > s : x < s);
   for (let t = tms(L.oggi); t <= tms(fine); t += 864e5) {
-    const dw = new Date(t).getUTCDay(); if (dw === 0 || dw === 6) continue;
+    if (t !== tms(L.oggi) && !borsa(t)) continue;                 // v2: anche i festivi di New York
     const s = new Date(t).toISOString().slice(0, 10), P = [];
     for (let j = 0; j < n; j++) P.push(valore(menoMesi(t, j)));
     const mm = P[0] / P[pm - 1] - 1; let ms = 0; for (let j = 0; j < psm; j++) ms += P[j] / P[j + pm - 1] - 1; ms /= psm;
@@ -118,6 +204,29 @@ function incroci(valore, n, pm, psm, su, sT, fine) {
   sp.incroci = { fermo: incroci(prezzoSp, SIG.pm + SIG.psm - 1, SIG.pm, SIG.psm, su, su ? SIG.ti : SIG.to, sp.fermo.righe[K].d) };
   const a = sp.incroci.fermo.giorni[0], f = sp.fermo.righe[0];
   if (Math.abs(a[1] - f.m) > 1e-6 || Math.abs(a[2] - f.MS) > 1e-6) throw new Error("azionario: il percorso giornaliero non parte dalla riga di oggi");
+  // v2: RSI e Δ drawdown di ogni giorno sui mesi mobili di quel giorno; il rendimento reale fino a oggi come aggiorna_live.py
+  // (prezzo piu' dividendo/12, CPI della riga mobile), dopo oggi come estesa() (dividendo divq, CPI al ritmo)
+  const giornoSp = (s) => {
+    const S = []; for (let j = W; j >= 0; j--) S.push(menoMesi(tms(s), j));
+    const k0 = primaRiga(S[0]), n = k0 - o + S.length, P = new Float64Array(n);
+    P.set(BL.Price.subarray(o, k0));
+    let pp = BL.Price[k0 - 1], cp = BL.CPI[k0 - 1], D = BL.Drawdown[k0 - 1], D1 = D;
+    S.forEach((x, j) => {
+      const p = prezzoSp(x), tx = tms(x), c = cpiDi(tx);
+      const r = x > L.oggi ? (p / pp) * (cp / c) - 1 + divq : ((p + rigaDi(tx)[2] / 12) / pp) * (cp / c) - 1;
+      D1 = D; D = Math.min(0, (1 + D) * (1 + r) - 1); P[k0 - o + j] = p; pp = p; cp = c;
+    });
+    const u = n - 1, mo = (i) => P[i] / P[i - (SIG.pm - 1)] - 1;
+    let ms = 0; for (let j = 0; j < SIG.psm; j++) ms += mo(u - j);
+    return [mo(u), ms / SIG.psm, M.rsi(P, SIG.pr)[u], D - D1];
+  };
+  const gg = sp.incroci.fermo.giorni, V = gg.map((x) => giornoSp(x[0]));
+  gg.forEach((x, i) => {
+    if (Math.abs(V[i][0] - x[1]) > 1e-6 || Math.abs(V[i][1] - x[2]) > 1e-6) throw new Error("azionario: momentum del giorno " + x[0] + " diverso");
+    x.push(r4(V[i][2]), r4(V[i][3]));
+  });
+  controllo("azionario", gg, sp.fermo.righe);
+  sp.fermo.cambi = statiGiorni(gg, V, sp.fermo.righe, SIG);
   // i percorsi storici di 6 mesi (chiusure mensili dal 1929) dal prezzo di oggi
   const D = J.date, Pb = J.Price, h0 = D.indexOf("1928-01") + 15, h1 = J.i_fine - K, VM = [], VS = [], VC = [];
   for (let j = h0; j <= h1; j++) {
@@ -175,19 +284,35 @@ oro.storia = righeOro(Lo, T0, j2021, io, (j) => BL.date[j]);
   oro.fermo = { righe: R, cambia: cambiaDi(R),
     soglie: [c ? { mom: r4(c.mom.livello), dd: r4(c.dd.livello), rsi: r4(c.rsi.livello), cong: r4(lvO.congiunta), esci: lvO.esci } : { mom: null, dd: null, rsi: null, cong: null }] };
 }
-/* giorno per giorno: il future dell'oro diviso il CPI del mese mobile che contiene la data (dopo oggi il CPI al ritmo) */
-const ANC = []; for (let r = BL.i0; r <= io; r++) ANC.push([tms(BL.date[r]), BL.CPI[r]]);
-const FUT = Array.from({ length: K + 1 }, (_, k) => tms(dopo(k)));
-function cpiDi(t) {
-  if (t <= FUT[0]) { let lo = 0, hi = ANC.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (ANC[m][0] >= t) hi = m; else lo = m + 1; } return ANC[lo][1]; }
-  let k = 1; while (k < FUT.length - 1 && FUT[k] < t) k++; return BL.CPI[io] * Math.pow(infl, k);
-}
+/* giorno per giorno: il future dell'oro diviso il CPI del mese mobile che contiene la data (dopo oggi il CPI al ritmo); cpiDi
+   e' in alto (v2) */
 const oroDi = (s) => { if (s > L.oggi) return pxO; let lo = 0, hi = gdO.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (gdO[m] <= s) lo = m; else hi = m - 1; } return gcO[lo]; };
 {
   const su = oro.fermo.righe[0].af1 === 1;
   oro.incroci = { fermo: incroci((s) => oroDi(s) / cpiDi(tms(s)), SO.pm + SO.psm - 1, SO.pm, SO.psm, su, su ? SO.ti : SO.to, oro.fermo.righe[K].d) };
   const a = oro.incroci.fermo.giorni[0], f = oro.fermo.righe[0];
   if (Math.abs(a[1] - f.m) > 1e-5 || Math.abs(a[2] - f.MS) > 1e-5) throw new Error("oro: il percorso giornaliero non parte dalla riga di oggi");
+  // v2: l'indice reale dell'oro sulle righe mobili di ogni giorno (kap: la scala di Lo), RSI e Δ drawdown come tattica()
+  const kap = Lo[io] * BL.CPI[io] / oroDi(L.oggi), MX = new Float64Array(nR);
+  { let m = -Infinity; for (let i = 0; i < nR; i++) { m = Math.max(m, Lo[i]); MX[i] = m; } }
+  const giornoOro = (s) => {
+    const S = []; for (let j = W; j >= 0; j--) S.push(menoMesi(tms(s), j));
+    const k0 = primaRiga(S[0]), n = k0 + S.length, X = new Float64Array(n);
+    X.set(Lo.subarray(0, k0));
+    S.forEach((x, j) => { X[k0 + j] = kap * oroDi(x) / cpiDi(tms(x)); });
+    const u = n - 1, mo = (i) => X[i] / X[i - (SO.pm - 1)] - 1;
+    let ms = 0; for (let j = 0; j < SO.psm; j++) ms += mo(u - j);
+    let mx = MX[k0 - 1], dd = 0, dd1 = 0;
+    for (let i = k0; i < n; i++) { mx = Math.max(mx, X[i]); dd1 = dd; dd = X[i] / mx - 1; }
+    return [mo(u), ms / SO.psm, M.rsi(X, SO.pr)[u], dd - dd1];
+  };
+  const ggO = oro.incroci.fermo.giorni, VO = ggO.map((x) => giornoOro(x[0]));
+  ggO.forEach((x, i) => {
+    if (Math.abs(VO[i][0] - x[1]) > 1e-5 || Math.abs(VO[i][1] - x[2]) > 1e-5) throw new Error("oro: momentum del giorno " + x[0] + " diverso");
+    x.push(r4(VO[i][2]), r4(VO[i][3]));
+  });
+  controllo("oro", ggO, oro.fermo.righe);
+  oro.fermo.cambi = statiGiorni(ggO, VO, oro.fermo.righe, SO);
   // i percorsi storici di 6 mesi dell'oro dal 1971 (mesi di calendario della base), dal livello di oggi
   const Rg = B.RGold, Lh = new Float64Array(Rg.length); let c = 1;
   for (let i = 0; i < Rg.length; i++) { const g = Rg[i]; c *= 1 + (g === g ? g : 0); Lh[i] = c; }
@@ -215,3 +340,7 @@ fs.copyFileSync(LIVE, path.join(USCITA, "live.json"));
 console.log("segnali della Live, chiusura del %s: azionario %s (cambia %s), oro %s (cambia %s)", L.oggi,
   sp.fermo.righe[0].af1 ? "in difesa" : "investito", sp.fermo.cambia == null ? "-" : sp.fermo.righe[sp.fermo.cambia].d,
   oro.fermo.righe[0].af1 ? "spento" : "acceso", oro.fermo.cambia == null ? "-" : oro.fermo.righe[oro.fermo.cambia].d);
+console.log("scarti massimi dalle righe mensili (m, MS, RSI, DDD): azionario %s, oro %s", SCARTI.azionario.map((x) => x.toExponential(1)).join(" "),
+  SCARTI.oro.map((x) => x.toExponential(1)).join(" "));
+console.log("giorno per giorno (v3): azionario %s, oro %s", sp.fermo.cambi.map((c) => c.d + (c.af1 ? " esce" : " rientra")).join(", ") || "nessun cambio",
+  oro.fermo.cambi.map((c) => c.d + (c.af1 ? " si spegne" : " si riaccende")).join(", ") || "nessun cambio");

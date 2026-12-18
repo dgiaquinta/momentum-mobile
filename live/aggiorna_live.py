@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """I DATI DELLA LIVE, ogni sera dopo la chiusura di Wall Street (11/12/2026, tappa 1; v2 per la GitHub Action).
 
+v6 (19/12/2026, utente: "Sì, procedi col ripiego sul CPI e fai il push"): dal 18/12 sera FRED risponde 403 agli
+scaricamenti di fredgraph.csv, anche dalla GitHub Action, e senza il CPI lo script si fermava. Ora una serie di FRED che
+non arriva (o arriva vuota, senza date o piu' corta della copia) si prende dalla copia di riserva, con un avviso: --riserva,
+di partenza fred_riserva.json nella cartella dello storico (le sei serie scaricate il 16/12: gli stessi numeri della
+chiusura del 17/12). CPI, core, PPI e produzione industriale sono mensili e restano quelli fino alle uscite di meta'
+gennaio, il target dei Fed funds fino alla riunione di fine gennaio: fino ad allora i numeri non cambiano. Lo script la
+copia non la riscrive: si rifa' con riserva_fred_v1.py da CSV di FRED scaricati.
 v5 (16/12): nel nastro anche l'ATH dell'oro (ath_oro, ath_oro_data).
 v4 (16/12): mai tornare indietro (se una serie finisce prima che nel file pubblicato, il file resta quello di prima) e,
 quando Yahoo prima dell'apertura non ha la barra della seduta precedente, la si prende dalla sua testata (regularMarketTime/
@@ -36,13 +43,16 @@ Fonti (le stesse dello storico dove si puo')
                      fine mese, come la Live della v5.76: LBMA rifiuta gli scaricamenti automatici (403)
   commodities        Yahoo PDBC (chiusure aggiustate per i dividendi) sulla scala dell'indice dello storico (AQR, poi
                      PDBC), mediana sui mesi della coda PDBC, come com_live della v5.76
-  CPI, PPI, prod.    FRED CPIAUCNS, PPIACO, INDPRO; per il nastro CPILFESL e il target dei Fed funds (DFEDTARU/L)
+  CPI, PPI, prod.    FRED CPIAUCNS, PPIACO, INDPRO; per il nastro CPILFESL e il target dei Fed funds (DFEDTARU/L); se
+                     FRED non risponde, la copia di riserva (v6)
   dividendi, utili   lo storico (Shiller): dopo l'ultimo mese restano fermi, come in serie_live
 
 Uso (Python con numpy e pandas; in locale quello di dashvenv):
   python aggiorna_live_v1.py --storico market_US_close_v3.csv --base base.js --uscita live.json
   --oggi AAAA-MM-GG   ancora dei mesi mobili (di partenza l'ultima chiusura completa dell'S&P 500)
   --cache CARTELLA    salva gli scaricamenti e li riusa (prove in locale senza riscaricare)
+  --riserva FILE      la copia delle serie di FRED per quando FRED non risponde (v6; di partenza fred_riserva.json
+                      nella cartella dello storico)
   --oro-lbma FILE     l'oro dal fixing LBMA di un file locale invece che da Yahoo (solo per le verifiche)
   --com-storico       le commodities dall'indice dello storico invece che da PDBC (solo per le verifiche, ancora a
                       fine mese)
@@ -138,6 +148,20 @@ def fred_insieme(serie, cache=None):
             return k, e
     with ThreadPoolExecutor(max_workers=len(serie)) as ex:
         return dict(ex.map(una, serie))
+
+
+def leggi_riserva(p):
+    """v6: la copia di riserva delle serie di FRED, ({nome: Series come quelle di fred()}, data della copia); vuota se il
+    file non c'e'. La scrive riserva_fred_v1.py: {"copia": data, "serie": {nome: {"d": [date], "v": [valori]}}}."""
+    try:
+        J = json.load(open(p, encoding="utf-8"))
+    except (OSError, TypeError, ValueError):
+        return {}, None
+    S = {}
+    for k, x in J["serie"].items():
+        S[k] = pd.Series(np.asarray(x["v"], float), index=pd.DatetimeIndex(pd.to_datetime(x["d"]), name="observation_date"),
+                         name=k)
+    return S, J.get("copia")
 
 
 def dodici(x):
@@ -429,6 +453,28 @@ def costruisci(a):
         "base.js e lo storico non hanno le stesse righe"
 
     FR = fred_insieme(("CPIAUCNS", "PPIACO", "INDPRO", "CPILFESL", "DFEDTARU", "DFEDTARL"), a.cache)
+    # v6 (19/12/2026): dal 18/12 sera FRED risponde 403. Una serie che non arriva, o arriva vuota, senza date o piu' corta
+    # della copia di riserva, si prende dalla copia, con un avviso
+    RIS, copia = leggi_riserva(a.riserva)
+    COPIA = []
+    for k in list(FR):
+        x, r = FR[k], RIS.get(k)
+        if r is None:
+            continue
+        if isinstance(x, Exception):
+            perche = str(x)[:100]
+        elif not len(x) or not isinstance(x.index, pd.DatetimeIndex):
+            perche = "serie vuota o senza date"
+        elif x.index[-1] < r.index[-1]:
+            perche = "finisce il %s, la copia il %s" % (x.index[-1].date(), r.index[-1].date())
+        else:
+            continue
+        print("FRED %s: %s; uso la copia di riserva del %s" % (k, perche, copia))
+        FR[k] = r
+        COPIA.append(k)
+    if COPIA:
+        avvisi.append("FRED non risponde: %s dalla copia di riserva del %s" % (", ".join(COPIA), copia))
+    da_fred = lambda k: "FRED %s%s" % (k, " (copia del %s)" % copia if k in COPIA else "")
 
     def fr(k):                                               # una serie di FRED (o l'errore del suo scaricamento)
         if isinstance(FR.get(k), Exception):
@@ -458,7 +504,7 @@ def costruisci(a):
     cpi_f = fr("CPIAUCNS")
     cpi_s = pd.to_numeric(storico["CPI"], errors="coerce").dropna()
     cpi = pd.concat([cpi_s, cpi_f[cpi_f.index > cpi_s.index[-1]]])
-    fonti["cpi"] = {"fonte": "storico fino al %s, poi FRED CPIAUCNS" % cpi_s.index[-1].strftime("%Y-%m"),
+    fonti["cpi"] = {"fonte": "storico fino al %s, poi %s" % (cpi_s.index[-1].strftime("%Y-%m"), da_fred("CPIAUCNS")),
                     "ultimo": str(cpi.index[-1].date())[:7]}
     oggi = pd.Timestamp(a.oggi) if a.oggi else sp.index[-1]
     sp10 = sp[sp.index > oggi - pd.DateOffset(years=ANNI_MOBILI)]
@@ -560,8 +606,8 @@ def costruisci(a):
                 gt_info = dict(filtro=g_ok, ppi12=pinf and pinf[1], ppi_mese=pinf and str(pinf[0].date())[:7],
                                ip12=iinf and iinf[1], ip_mese=iinf and str(iinf[0].date())[:7],
                                regola=dict(ora=num(on_rule.iloc[-2]), prox=num(on_rule.iloc[-1])))
-        fonti["ppi"] = {"fonte": "FRED PPIACO", "ultimo": str(ppi.index[-1].date())[:7]}
-        fonti["indpro"] = {"fonte": "FRED INDPRO", "ultimo": str(ip.index[-1].date())[:7]}
+        fonti["ppi"] = {"fonte": da_fred("PPIACO"), "ultimo": str(ppi.index[-1].date())[:7]}
+        fonti["indpro"] = {"fonte": da_fred("INDPRO"), "ultimo": str(ip.index[-1].date())[:7]}
     except Exception as e:
         avvisi.append("commodities: %s; segnale spento" % str(e)[:80])
         s_com[n_cal:] = 0.0
@@ -656,7 +702,10 @@ def main():
     ap.add_argument("--cache")
     ap.add_argument("--oro-lbma", dest="oro_lbma")
     ap.add_argument("--com-storico", dest="com_storico", action="store_true")
+    ap.add_argument("--riserva")                             # v6: la copia delle serie di FRED
     a = ap.parse_args()
+    if a.riserva is None:
+        a.riserva = os.path.join(os.path.dirname(os.path.abspath(a.storico)), "fred_riserva.json")
     t0 = time.time()
     out = costruisci(a)
     try:                                                     # uguale a quello che c'e' gia'? allora non si tocca

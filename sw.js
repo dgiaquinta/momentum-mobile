@@ -16,5 +16,5 @@ self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil((async()=>{co
   await avvisa(1);})());});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("momentum-")&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
-  if(u.origin!==location.origin||u.pathname.endsWith("versione.json"))return;
+  if(u.origin!==location.origin||u.pathname.endsWith("versione.json")||u.pathname.includes("/prova_"))return;   /* 19/12: le pagine di prova delle icone vanno lette dalla rete */
   e.respondWith(caches.match(r,{ignoreSearch:true}).then(x=>x||(r.mode==="navigate"?caches.match("index.html"):null)).then(x=>x||fetch(r)));});

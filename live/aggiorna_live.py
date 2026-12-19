@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """I DATI DELLA LIVE, ogni sera dopo la chiusura di Wall Street (11/12/2026, tappa 1; v2 per la GitHub Action).
 
+v9 (19/12/2026): nelle serie salvate un valore fresco della prima fonte prende il posto di quello salvato solo se ne
+differisce di piu' di una parte su un milione. Al primo giro su GitHub i prezzi aggiustati di PDBC (adjclose di Yahoo,
+calcolati in precisione singola) erano diversi da quelli scaricati la mattina in 1329 righe su 2771, al massimo di 2,4e-6:
+rumore, che avrebbe riscritto meta' di pdbc.csv a ogni giro. Le revisioni vere (un dividendo nuovo, FRED che rivede un
+mese) cambiano molto di piu' e passano. Il calcolo usa sempre i valori freschi, come prima.
 v8 (19/12/2026, utente: "procedi" sul workflow a riserve chiesto cosi': "se i dati non sono disponibili su yahoo, li
 prendiamo su fred, o viceversa, se non li troviamo da nessuna parte, usiamo quelli precedenti, e se non li aggiorniamo
 per piu' di una settimana e qualcosa e' rotto a diversi livelli, dobbiamo poterlo vedere dall'app"). Ogni serie dalla
@@ -264,14 +269,17 @@ def testo_salvata(d):
     return "\n".join(r) + "\n"
 
 
-def unisci(S, F, sostituisci):
+def unisci(S, F, sostituisci, tolleranza=1e-6):
     """v8: la serie salvata S con la fresca F. sostituisci: dal primo giorno di F valgono i valori freschi (la fonte del
     calcolo); se no di F solo i giorni dopo l'ultimo di S (un'altra fonte non riscrive la nostra). Prima di F non si
-    toglie niente."""
+    toglie niente. v9: dove il valore fresco e quello salvato differiscono al piu' di tolleranza (relativa), resta quello
+    salvato: il rumore di Yahoo non riscrive il file."""
     if S is None or not len(S):
         return F
     if sostituisci:
-        return pd.concat([S[S.index < F.index[0]], F])
+        V = S.reindex(index=F.index, columns=F.columns)
+        uguali = ((F - V).abs() <= tolleranza * F.abs()) | (F.isna() & V.isna())
+        return pd.concat([S[S.index < F.index[0]], F.where(~uguali, V)])
     return pd.concat([S, F[F.index > S.index[-1]]])
 
 

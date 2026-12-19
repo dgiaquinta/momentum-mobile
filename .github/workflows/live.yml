@@ -5,8 +5,11 @@
 # dell'S&P 500 e del future sull'oro. Due riserve, alle 23:40 UTC e alle 05:30 UTC del giorno dopo: GitHub a volte
 # ritarda di ore le corse programmate (venerdi' 11/12: 13 ore e mezza). Nei giorni senza chiusure nuove i file non
 # cambiano e non c'e' commit. Parte anche a mano (Run workflow) e quando cambiano questi file.
-# Le serie di FRED dall'API ufficiale con la chiave del secret FRED_API_KEY del repository: dal 18/12/2026
-# fredgraph.csv risponde 403 agli script. Senza il secret lo script prova fredgraph.csv e si ferma.
+# Le serie di FRED dall'API ufficiale con la chiave del secret FRED_API_KEY del repository (dal 18/12/2026 fredgraph.csv
+# risponde 403 agli script). Dal 19/12/2026 ogni serie ha la sua riserva (Yahoo e FRED l'una per l'altra, l'API di FRED e
+# fredgraph.csv) e, se cadono tutte e due, la serie salvata in live/serie, che ogni giro aggiorna e mette nel commit; lo
+# stato delle serie va nel file per l'app. Se il giro fallisce (o fallisce il passo dei segnali), l'ultimo passo lo segna in
+# dati_m/live/live.json (giro_fallito): la mobile lo dice finche' un giro non riesce.
 name: Dati della Live
 on:
   schedule:
@@ -38,6 +41,7 @@ jobs:
           python -m pip install --quiet --only-binary=:all: numpy==2.0.2 pandas==2.3.3
           python -c "import sys, numpy, pandas; print(sys.version.split()[0], numpy.__version__, pandas.__version__)"
       - name: Scarica le serie e ricalcola
+        id: dati
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python live/aggiorna_live.py --storico live/market_US_close_v3.csv --base dati/base.js --uscita dati/live.json
@@ -45,13 +49,24 @@ jobs:
         with:
           node-version: "20"
       - name: I segnali della Live per la mobile (se fallisce resta la coppia della sera prima)
+        id: segnali
         continue-on-error: true
         run: node live/segnali_live.js live/motore.js dati/base.js dati/live.json dati_m/live
       - name: Commit dei dati se sono cambiati
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dati/live.json dati_m/live
+          git add dati/live.json dati_m/live live/serie
           if git diff --cached --quiet; then echo "dati invariati"; exit 0; fi
           git commit -m "Dati della Live: chiusura del $(python -c 'import json; print(json.load(open("dati/live.json"))["oggi"])')"
-          for i in 1 2 3; do git pull --rebase --quiet && git push && break; sleep 5; done
+          for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done; exit 1
+      - name: Se il giro non riesce, lo si segna per la mobile
+        if: failure() || steps.segnali.outcome == 'failure'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 live/giro_fallito.py dati_m/live/live.json "${{ github.run_id }}" "dati:${{ steps.dati.outcome }} segnali:${{ steps.segnali.outcome }}"
+          git add dati_m/live/live.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Dati della Live: giro fallito"
+          for i in 1 2 3; do git pull --rebase --autostash --quiet && git push && exit 0; sleep 5; done; exit 1

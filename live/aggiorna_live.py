@@ -1,6 +1,25 @@
 #!/usr/bin/env python3
 """I DATI DELLA LIVE, ogni sera dopo la chiusura di Wall Street (11/12/2026, tappa 1; v2 per la GitHub Action).
 
+v8 (19/12/2026, utente: "procedi" sul workflow a riserve chiesto cosi': "se i dati non sono disponibili su yahoo, li
+prendiamo su fred, o viceversa, se non li troviamo da nessuna parte, usiamo quelli precedenti, e se non li aggiorniamo
+per piu' di una settimana e qualcosa e' rotto a diversi livelli, dobbiamo poterlo vedere dall'app"). Ogni serie dalla
+prima fonte, poi dalla seconda, poi dalla nostra serie salvata (--serie, di partenza serie/ accanto allo storico, un CSV
+per serie, valori a piena precisione):
+  S&P 500, 10Y, 3M      Yahoo, poi FRED SP500, DGS10, DTB3 (solo chiusure, in coda alla serie salvata), poi la salvata
+  oro, PDBC             Yahoo, poi la salvata (FRED non ha piu' l'oro dal 2022, ne' niente come PDBC)
+  CPI, core, PPI, produzione, Fed funds
+                        FRED con la chiave (API), poi fredgraph.csv, poi la salvata
+Una fonte che risponde con dati piu' vecchi della serie salvata conta come caduta (il caso del 16/12). Con la prima fonte
+la serie salvata prende i valori freschi dal loro primo giorno in poi (Yahoo ricalcola i prezzi aggiustati di PDBC a ogni
+dividendo, FRED rivede PPI e produzione); con la seconda si aggiungono solo i giorni dopo l'ultimo salvato; non si
+cancella niente. Il calcolo usa i dati freschi della prima fonte come prima (stessi numeri); con la seconda o la salvata,
+la serie salvata nella finestra che avrebbe dato Yahoo (11 anni). Le serie salvate si scrivono solo a calcolo riuscito.
+Nel file, "salute": per ogni serie (sp, y10, y3, oro, com, cpi, core, ppi, indpro, fed) livello (0 prima fonte, 1 seconda,
+2 salvata, 3 assente: il calcolo va avanti senza, come prima), fonte, ultimo giorno ed eventuale nota (perche' le fonti
+prima sono cadute), e il livello peggiore; la mobile lo mostra con una pastiglia. La copia di riserva della v6
+(fred_riserva.json, --riserva) non serve piu': le serie di FRED salvate partono da quella. --guasti simula le cadute per le prove: yahoo:TICKER, yahoo:*, fred:api, fred:csv, fred:*, vecchia:TICKER
+(Yahoo senza l'ultima seduta).
 v7 (19/12/2026, utente: "Ti ho detto che ho la chiave, prepara B!", poi "procedi" sul workflow a riserve): con la chiave
 dell'API di FRED nella variabile d'ambiente FRED_API_KEY (nella GitHub Action dal secret FRED_API_KEY del repository) le
 serie di FRED arrivano dall'API ufficiale, fred/series/observations in JSON (fred.stlouisfed.org/docs/api/fred/
@@ -51,16 +70,17 @@ Fonti (le stesse dello storico dove si puo')
   commodities        Yahoo PDBC (chiusure aggiustate per i dividendi) sulla scala dell'indice dello storico (AQR, poi
                      PDBC), mediana sui mesi della coda PDBC, come com_live della v5.76
   CPI, PPI, prod.    FRED CPIAUCNS, PPIACO, INDPRO; per il nastro CPILFESL e il target dei Fed funds (DFEDTARU/L); se
-                     FRED non risponde, la copia di riserva (v6); con FRED_API_KEY dall'API ufficiale (v7)
+                     FRED non risponde, la copia di riserva (v6); con FRED_API_KEY dall'API ufficiale (v7); dalla v8
+                     ogni serie con la sua riserva e la serie salvata (vedi v8)
   dividendi, utili   lo storico (Shiller): dopo l'ultimo mese restano fermi, come in serie_live
 
 Uso (Python con numpy e pandas; in locale quello di dashvenv):
   python aggiorna_live_v1.py --storico market_US_close_v3.csv --base base.js --uscita live.json
   --oggi AAAA-MM-GG   ancora dei mesi mobili (di partenza l'ultima chiusura completa dell'S&P 500)
   --cache CARTELLA    salva gli scaricamenti e li riusa (prove in locale senza riscaricare)
-  --riserva FILE      la copia delle serie di FRED per quando FRED non risponde (v6; di partenza fred_riserva.json
-                      nella cartella dello storico)
   FRED_API_KEY        variabile d'ambiente con la chiave dell'API di FRED (v7); senza, fredgraph.csv
+  --serie CARTELLA    le serie salvate (v8; di partenza serie/ nella cartella dello storico)
+  --guasti LISTA      cadute simulate per le prove (v8), per esempio "yahoo:GC=F,fred:*"
   --oro-lbma FILE     l'oro dal fixing LBMA di un file locale invece che da Yahoo (solo per le verifiche)
   --com-storico       le commodities dall'indice dello storico invece che da PDBC (solo per le verifiche, ancora a
                       fine mese)
@@ -78,9 +98,20 @@ NY = "America/New_York"
 # ora di New York (decimale) dopo la quale la barra del giorno e' definitiva; il future sull'oro chiude alle 17
 AVVISI_Y = []          # v4: sedute ricostruite dalla testata di Yahoo, finiscono negli avvisi
 CHIUSURA_NY = {"^GSPC": 16.25, "^TNX": 16.25, "^IRX": 16.25, "PDBC": 16.25, "GC=F": 17.25}
+GUASTI = set()           # v8: cadute simulate per le prove (--guasti)
+DA_SALVARE = {}          # v8: le serie salvate da riscrivere a calcolo riuscito, {nome del file: DataFrame}
+SERIE_FRED = ("CPIAUCNS", "PPIACO", "INDPRO", "CPILFESL", "DFEDTARU", "DFEDTARL")
+RISERVA_FRED = {"^GSPC": "SP500", "^TNX": "DGS10", "^IRX": "DTB3"}     # v8: la seconda fonte dei titoli di Yahoo
+COL_Y = ["open", "high", "low", "close", "adj"]
 
 
 # ── scaricamenti ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def guasto(chi):
+    """v8: per le prove, --guasti fa cadere una fonte ("yahoo:GC=F", "yahoo:*", "fred:api", "fred:csv", "fred:*")."""
+    if chi in GUASTI or chi.split(":")[0] + ":*" in GUASTI:
+        raise RuntimeError("guasto simulato (%s)" % chi)
+
+
 def scarica(url, cache=None, nome=None, tentativi=3, ua=True, attesa=30):
     """(contenuto, ora dello scaricamento). Con la cache rilegge il file se c'e' (ora = quella del file).
     ua: Yahoo vuole un User-Agent da browser; FRED invece risponde solo senza (con quello resta appeso)."""
@@ -105,6 +136,7 @@ def scarica(url, cache=None, nome=None, tentativi=3, ua=True, attesa=30):
 def yahoo(ticker, cache=None):
     """Barre giornaliere degli ultimi 11 anni (open, high, low, close, adj). Date nel fuso della borsa; la barra di
     oggi si toglie se la seduta non e' ancora chiusa."""
+    guasto("yahoo:" + ticker)
     p2 = int(time.time())
     url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s?interval=1d&period1=%d&period2=%d"
            % (urllib.parse.quote(ticker), p2 - 11 * 366 * 86400, p2))
@@ -135,18 +167,26 @@ def yahoo(ticker, cache=None):
             hi, lo = m.get("regularMarketDayHigh") or px, m.get("regularMarketDayLow") or px
             df.loc[g] = dict(open=df["close"].iloc[-1] if len(df) else px, high=hi, low=lo, close=px, adj=px)
             AVVISI_Y.append("%s: seduta del %s presa dalla testata di Yahoo (mancava fra le barre)" % (ticker, g.date()))
+    if "vecchia:" + ticker in GUASTI:                        # v8: prova di Yahoo senza l'ultima seduta
+        df = df.iloc[:-1]
     return df
 
 
-def fred(serie, cache=None, da="1999-01-01"):
+def fred(serie, cache=None, da="1999-01-01", via=None):
     """Una serie di FRED (indice observation_date, valori mancanti tolti). v7: con la chiave in FRED_API_KEY dall'API
-    ufficiale, senza da fredgraph.csv."""
+    ufficiale, senza da fredgraph.csv. v8: via="api" o "csv" sceglie la strada."""
     chiave = os.environ.get("FRED_API_KEY", "").strip()
-    if chiave:
+    if via is None:
+        via = "api" if chiave else "csv"
+    if via == "api":
+        if not chiave:
+            raise RuntimeError("manca la chiave FRED_API_KEY")
+        guasto("fred:api")
         url = ("https://api.stlouisfed.org/fred/series/observations?series_id=%s&observation_start=%s&file_type=json"
                "&api_key=%s" % (serie, da, chiave))
         b, _ = scarica(url, cache, "fredapi_%s.json" % serie, ua=False, attesa=60)
         return fred_da_api(b, serie)
+    guasto("fred:csv")
     url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s&cosd=%s" % (serie, da)
     b, _ = scarica(url, cache, "fred_%s.csv" % serie, ua=False, attesa=60)
     d = pd.read_csv(io.BytesIO(b), parse_dates=[0], index_col=0)
@@ -161,31 +201,114 @@ def fred_da_api(b, serie):
     return pd.to_numeric(pd.Series([o["value"] for o in oss], index=ix, name=serie), errors="coerce").dropna()
 
 
-def fred_insieme(serie, cache=None):
-    """Le serie di FRED tutte insieme (ognuna ~10 s): {nome: Series o l'eccezione}."""
+def fred_tre(serie, cache=None, S=None):
+    """v8: (Series come fred(), livello, nota) di una serie di FRED: l'API con la chiave (livello 0), fredgraph.csv (1), la
+    serie salvata S (2; DataFrame con la colonna "valore"). Una risposta vuota o piu' vecchia di S conta come caduta; la
+    nota dice perche' le fonti prima sono cadute. Senza niente, l'eccezione."""
+    errori = []
+    for liv, via in enumerate(("api", "csv")):
+        try:
+            x = fred(serie, cache, via=via)
+            if not len(x) or not isinstance(x.index, pd.DatetimeIndex):
+                raise ValueError("serie vuota o senza date")
+            if S is not None and x.index[-1] < S.index[-1]:
+                raise ValueError("finisce il %s, la serie salvata il %s" % (x.index[-1].date(), S.index[-1].date()))
+            return x, liv, "; ".join(errori)
+        except Exception as e:
+            errori.append("%s: %s" % (via, str(e)[:90]))
+    if S is not None:
+        x = S["valore"].rename(serie)
+        x.index.name = "observation_date"
+        return x, 2, "; ".join(errori)
+    raise RuntimeError("FRED %s non risponde e non c'e' la serie salvata (%s)" % (serie, "; ".join(errori)))
+
+
+def fred_insieme(serie, cache=None, salvate=None):
+    """Le serie di FRED tutte insieme (ognuna ~10 s): {nome: Series o l'eccezione}. v8: {nome: (Series, livello, nota) o
+    l'eccezione} con fred_tre e le serie salvate {nome: DataFrame o None}."""
     from concurrent.futures import ThreadPoolExecutor
+    salvate = salvate or {}
 
     def una(k):
         try:
-            return k, fred(k, cache)
+            return k, fred_tre(k, cache, salvate.get(k))
         except Exception as e:
             return k, e
     with ThreadPoolExecutor(max_workers=len(serie)) as ex:
         return dict(ex.map(una, serie))
 
 
-def leggi_riserva(p):
-    """v6: la copia di riserva delle serie di FRED, ({nome: Series come quelle di fred()}, data della copia); vuota se il
-    file non c'e'. La scrive riserva_fred_v1.py: {"copia": data, "serie": {nome: {"d": [date], "v": [valori]}}}."""
-    try:
-        J = json.load(open(p, encoding="utf-8"))
-    except (OSError, TypeError, ValueError):
-        return {}, None
-    S = {}
-    for k, x in J["serie"].items():
-        S[k] = pd.Series(np.asarray(x["v"], float), index=pd.DatetimeIndex(pd.to_datetime(x["d"]), name="observation_date"),
-                         name=k)
-    return S, J.get("copia")
+# ── v8: le serie salvate ─────────────────────────────────────────────────────────────────────────────────────────────
+# le serie di mercato col nome del file e le colonne che il calcolo usa (candele dell'S&P 500 e di PDBC, chiusure aggiustate
+# di PDBC); quelle di FRED col loro codice e la colonna "valore"
+SALVATE_Y = {"^GSPC": ("sp", ["open", "high", "low", "close"]), "^TNX": ("y10", ["close"]), "^IRX": ("y3", ["close"]),
+             "GC=F": ("oro", ["close"]), "PDBC": ("pdbc", ["open", "high", "low", "close", "adj"])}
+MERCATO = {v[0] for v in SALVATE_Y.values()}
+
+
+def leggi_salvata(cartella, nome):
+    """v8: una serie salvata (DataFrame con indice di date, valori come scritti), None se non c'e'."""
+    p = os.path.join(cartella, nome + ".csv") if cartella else None
+    if not p or not os.path.exists(p):
+        return None
+    d = pd.read_csv(p, index_col=0, parse_dates=[0], float_precision="round_trip")
+    d.index.name = None
+    return d if len(d) else None
+
+
+def testo_salvata(d):
+    """v8: il CSV di una serie salvata: date AAAA-MM-GG, valori a piena precisione (repr), vuoti dove mancano."""
+    r = ["data," + ",".join(d.columns)]
+    for t, v in zip(d.index, d.itertuples(index=False)):
+        r.append(t.strftime("%Y-%m-%d") + "," + ",".join("" if x != x else repr(float(x)) for x in v))
+    return "\n".join(r) + "\n"
+
+
+def unisci(S, F, sostituisci):
+    """v8: la serie salvata S con la fresca F. sostituisci: dal primo giorno di F valgono i valori freschi (la fonte del
+    calcolo); se no di F solo i giorni dopo l'ultimo di S (un'altra fonte non riscrive la nostra). Prima di F non si
+    toglie niente."""
+    if S is None or not len(S):
+        return F
+    if sostituisci:
+        return pd.concat([S[S.index < F.index[0]], F])
+    return pd.concat([S, F[F.index > S.index[-1]]])
+
+
+def finestra(d):
+    """v8: la parte che Yahoo darebbe (yahoo(): gli ultimi 11 anni)."""
+    return d[d.index >= (pd.Timestamp.now() - pd.Timedelta(days=11 * 366)).normalize()]
+
+
+def come_yahoo(d):
+    """v8: una serie salvata (o allungata con FRED) con le colonne di yahoo(); quelle che mancano dalla chiusura."""
+    d = d.copy()
+    for c in COL_Y:
+        if c not in d.columns:
+            d[c] = d["close"]
+    d.index.name = None
+    return d[COL_Y]
+
+
+def salva_serie(cartella, oggi):
+    """v8: riscrive le serie salvate che cambiano; quelle di mercato fino a oggi (la data del calcolo: niente barre di una
+    seduta dopo, come quella del future sull'oro che riparte alle 18 di New York)."""
+    os.makedirs(cartella, exist_ok=True)
+    cambiate = []
+    for nome, d in sorted(DA_SALVARE.items()):
+        if nome in MERCATO:
+            d = d[d.index <= pd.Timestamp(oggi)]
+        t, p = testo_salvata(d), os.path.join(cartella, nome + ".csv")
+        try:
+            if open(p, encoding="utf-8").read() == t:
+                continue
+        except OSError:
+            pass
+        with open(p + ".tmp", "w", encoding="utf-8") as f:
+            f.write(t)
+        os.replace(p + ".tmp", p)
+        cambiate.append(nome)
+    print("serie salvate riscritte: %s" % (", ".join(cambiate) or "nessuna"))
 
 
 def dodici(x):
@@ -476,53 +599,92 @@ def costruisci(a):
     assert B["date"][0] == storico.index[0].strftime("%Y-%m") and len(B["date"]) == len(storico), \
         "base.js e lo storico non hanno le stesse righe"
 
-    FR = fred_insieme(("CPIAUCNS", "PPIACO", "INDPRO", "CPILFESL", "DFEDTARU", "DFEDTARL"), a.cache)
-    # v6 (19/12/2026): dal 18/12 sera FRED risponde 403. Una serie che non arriva, o arriva vuota, senza date o piu' corta
-    # della copia di riserva, si prende dalla copia, con un avviso
-    RIS, copia = leggi_riserva(a.riserva)
-    COPIA = []
-    for k in list(FR):
-        x, r = FR[k], RIS.get(k)
-        if r is None:
-            continue
+    # v8 (19/12/2026): ogni serie dalla prima fonte, poi dalla seconda, poi dalla serie salvata (vedi le note della v8).
+    # SY e FR dicono da dove e' arrivata ogni serie; DA_SALVARE le serie salvate da riscrivere a calcolo riuscito
+    DA_SALVARE.clear()
+    SAL0 = {}
+
+    def sal(nome):                                           # una serie salvata, letta una volta sola
+        if nome not in SAL0:
+            SAL0[nome] = leggi_salvata(a.serie, nome)
+        return SAL0[nome]
+    FR = fred_insieme(SERIE_FRED, a.cache, {k: sal(k) for k in SERIE_FRED})
+    for k, x in FR.items():
         if isinstance(x, Exception):
-            perche = str(x)[:100]
-        elif not len(x) or not isinstance(x.index, pd.DatetimeIndex):
-            perche = "serie vuota o senza date"
-        elif x.index[-1] < r.index[-1]:
-            perche = "finisce il %s, la copia il %s" % (x.index[-1].date(), r.index[-1].date())
-        else:
+            print("FRED %s: %s" % (k, str(x)[:300]))
             continue
-        print("FRED %s: %s; uso la copia di riserva del %s" % (k, perche, copia))
-        FR[k] = r
-        COPIA.append(k)
-    if COPIA:
-        avvisi.append("FRED non risponde: %s dalla copia di riserva del %s" % (", ".join(COPIA), copia))
-    da_fred = lambda k: "FRED %s%s" % (k, " (copia del %s)" % copia if k in COPIA else "")
+        s, liv, nota = x
+        if liv < 2:                                          # l'API o il CSV: la stessa fonte, valori freschi
+            DA_SALVARE[k] = unisci(sal(k), s.to_frame("valore"), True)
+        if liv:
+            print("FRED %s: livello %d (%s)" % (k, liv, nota))
+    LIVF = {k: (3 if isinstance(x, Exception) else x[1]) for k, x in FR.items()}
+    da_fred = lambda k: "FRED %s%s" % (k, {1: " (fredgraph.csv)", 2: " (serie salvata)"}.get(LIVF.get(k), ""))
 
     def fr(k):                                               # una serie di FRED (o l'errore del suo scaricamento)
-        if isinstance(FR.get(k), Exception):
-            raise FR[k]
-        return FR[k] if k in FR else fred(k, a.cache)
+        x = FR.get(k)
+        if isinstance(x, Exception):
+            raise x
+        return x[0] if x is not None else fred(k, a.cache)
 
-    def yh(tk):                                              # ogni serie di Yahoo si scarica una volta sola
-        if tk not in Y:
-            Y[tk] = yahoo(tk, a.cache)
-        return Y[tk]
+    SY = {}                                                  # v8: {ticker: (livello, fonte, nota)}
 
-    # S&P 500, 10Y e 3M: Yahoo, di riserva FRED
-    def con_riserva(tk, sr, nome):
+    def mercato(tk):
+        """v8: le barre di un titolo: Yahoo (livello 0), FRED per S&P 500, 10Y e 3M (1: API, poi CSV; i giorni dopo
+        l'ultimo salvato in coda alla serie salvata), la serie salvata (2); se no l'eccezione (3)."""
+        nome, col = SALVATE_Y[tk]
+        S, errori = sal(nome), []
         try:
-            s = quattro(yh(tk)["close"])
-            fonti[nome] = {"fonte": "Yahoo " + tk, "ultimo": str(s.index[-1].date())}
+            F = yahoo(tk, a.cache)
+            if not len(F):
+                raise ValueError("serie vuota")
+            if S is not None and F.index[-1] < S.index[-1]:
+                raise ValueError("finisce il %s, la serie salvata il %s" % (F.index[-1].date(), S.index[-1].date()))
+            DA_SALVARE[nome] = unisci(S, F[col], True)
+            SY[tk] = (0, "Yahoo " + tk, "")
+            return F
         except Exception as e:
-            s = quattro(fr(sr))
-            fonti[nome] = {"fonte": "FRED " + sr, "ultimo": str(s.index[-1].date())}
-            avvisi.append("%s: Yahoo non ha risposto (%s), usato FRED %s" % (nome, str(e)[:60], sr))
+            errori.append("Yahoo: %s" % str(e)[:90])
+        sr = RISERVA_FRED.get(tk)
+        for via in (("api", "csv") if sr else ()):
+            try:
+                x = fred(sr, a.cache, via=via)
+                if not len(x):
+                    raise ValueError("serie vuota")
+                if S is not None and x.index[-1] < S.index[-1]:
+                    raise ValueError("finisce il %s, la serie salvata il %s" % (x.index[-1].date(), S.index[-1].date()))
+                x.index.name = None
+                T = unisci(S, pd.DataFrame({c: x for c in col}), False)
+                DA_SALVARE[nome] = T
+                SY[tk] = (1, "FRED %s%s" % (sr, " (fredgraph.csv)" if via == "csv" else ""), "; ".join(errori))
+                return come_yahoo(finestra(T))
+            except Exception as e:
+                errori.append("FRED %s %s: %s" % (sr, via, str(e)[:90]))
+        if S is not None:
+            SY[tk] = (2, "", "; ".join(errori))
+            return come_yahoo(finestra(S))
+        SY[tk] = (3, "", "; ".join(errori))
+        raise RuntimeError("%s: nessuna fonte e nessuna serie salvata (%s)" % (tk, "; ".join(errori)))
+
+    def yh(tk):                                              # ogni serie di mercato si cerca una volta sola
+        if tk not in Y:
+            try:
+                Y[tk] = mercato(tk)
+            except Exception as e:
+                Y[tk] = e
+        if isinstance(Y[tk], Exception):
+            raise Y[tk]
+        return Y[tk]
+    fonte_y = lambda tk: SY[tk][1] or "serie salvata"
+
+    # S&P 500, 10Y e 3M: Yahoo, di riserva FRED, poi la serie salvata
+    def chiusure(tk, nome):
+        s = quattro(yh(tk)["close"])
+        fonti[nome] = {"fonte": fonte_y(tk), "ultimo": str(s.index[-1].date())}
         return s
-    sp = con_riserva("^GSPC", "SP500", "sp")
-    y10 = con_riserva("^TNX", "DGS10", "y10")
-    y3 = con_riserva("^IRX", "DTB3", "y3")
+    sp = chiusure("^GSPC", "sp")
+    y10 = chiusure("^TNX", "y10")
+    y3 = chiusure("^IRX", "y3")
     # il CPI dello storico fin dove c'e', poi FRED: FRED non ha ottobre 2025 (lo shutdown, niente rilevazione) e lo
     # storico ha il valore stimato; coi mesi di FRED la coda non ritroverebbe lo storico
     cpi_f = fr("CPIAUCNS")
@@ -551,7 +713,7 @@ def costruisci(a):
             k_oro = float(np.median([gstor[x] / m[x] for x in ov])) if ov else 1.0
             oro_g = gc * k_oro
             px_o = gc
-            fonti["oro"] = {"fonte": "Yahoo GC=F", "ultimo": str(gc.index[-1].date()), "scala": k_oro}
+            fonti["oro"] = {"fonte": fonte_y("GC=F"), "ultimo": str(gc.index[-1].date()), "scala": k_oro}
     except Exception as e:
         avvisi.append("oro: %s; resta l'ultimo valore dello storico" % str(e)[:80])
 
@@ -600,7 +762,7 @@ def costruisci(a):
             ov = [x for x in m.index if x in gcom.index and x < m.index[-1] and x in km]
             k_com = float(np.median([gcom[x] / m[x] for x in ov])) if ov else 1.0
             vals = [float(pdb.loc[:x].iloc[-1]) * k_com for _, x in bordi]
-            fonti["com"] = {"fonte": "Yahoo PDBC", "ultimo": str(pdb.index[-1].date()), "scala": k_com}
+            fonti["com"] = {"fonte": fonte_y("PDBC"), "ultimo": str(pdb.index[-1].date()), "scala": k_com}
         Gc = pd.concat([gcom.reindex(frame.index[:n_cal]), pd.Series(vals, index=frame.index[n_cal:])])
         Lc = (Gc / dF["CPI"]).dropna()
         off_c, offnx_c, ind_c = tattica(Lc)
@@ -712,9 +874,37 @@ def costruisci(a):
     except Exception as e:
         avvisi.append("ATH dell'oro: %s" % str(e)[:80])
 
+    # ── v8: lo stato delle serie per l'app (salute) e gli avvisi delle riserve ──
+    SAL = {}
+    for k, tk in (("sp", "^GSPC"), ("y10", "^TNX"), ("y3", "^IRX"), ("oro", "GC=F"), ("com", "PDBC")):
+        if tk in SY:
+            liv, fonte, nota = SY[tk]
+            d = None if isinstance(Y.get(tk), Exception) else Y[tk][Y[tk].index <= oggi]
+            SAL[k] = dict(livello=liv, fonte=fonte, ultimo=str(d.index[-1].date()) if d is not None and len(d) else None,
+                          **({"nota": nota[:300]} if nota else {}))
+            if liv:
+                avvisi.append("%s %s (%s)" % (tk, {1: "da " + fonte, 2: "dalla serie salvata", 3: "assente"}[liv], nota[:150]))
+    for k, ids in (("cpi", ["CPIAUCNS"]), ("core", ["CPILFESL"]), ("ppi", ["PPIACO"]), ("indpro", ["INDPRO"]),
+                   ("fed", ["DFEDTARU", "DFEDTARL"])):
+        xs = [FR.get(i) for i in ids]
+        if any(x is None or isinstance(x, Exception) for x in xs):
+            nota = "; ".join(str(x)[:150] for x in xs if isinstance(x, Exception))
+            SAL[k] = dict(livello=3, fonte="", ultimo=None, nota=nota[:300])
+            avvisi.append("%s assente (%s)" % ("/".join(ids), nota[:150]))
+            continue
+        liv, u = max(x[1] for x in xs), str(xs[0][0].index[-1].date())
+        nota = "; ".join(x[2] for x in xs if x[2])
+        SAL[k] = dict(livello=liv, fonte="FRED %s%s" % ("/".join(ids), " (fredgraph.csv)" if liv == 1 else "") if liv < 2
+                      else "", ultimo=u if k == "fed" else u[:7], **({"nota": nota[:300]} if nota else {}))
+        if liv:
+            avvisi.append("%s %s (%s)" % ("/".join(ids), "da fredgraph.csv" if liv == 1 else "dalla serie salvata",
+                                          nota[:150]))
+    salute = dict(livello=max(v["livello"] for v in SAL.values()), serie=SAL)
+
     return dict(versione=VER, creato=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
                 oggi=str(oggi.date()), mobili=True, i0=n_cal, mesi_mobili=len(bordi), base_fine=B["date"][-1],
-                fonti=fonti, avvisi=avvisi + AVVISI_Y, coda=coda, grezzi=grezzi, ind=ind, nastro=nastro, giorni=giorni)
+                fonti=fonti, avvisi=avvisi + AVVISI_Y, coda=coda, grezzi=grezzi, ind=ind, nastro=nastro, giorni=giorni,
+                salute=salute)
 
 
 def main():
@@ -726,12 +916,15 @@ def main():
     ap.add_argument("--cache")
     ap.add_argument("--oro-lbma", dest="oro_lbma")
     ap.add_argument("--com-storico", dest="com_storico", action="store_true")
-    ap.add_argument("--riserva")                             # v6: la copia delle serie di FRED
+    ap.add_argument("--serie")                               # v8: la cartella delle serie salvate
+    ap.add_argument("--guasti", default="")                  # v8: cadute simulate per le prove
     a = ap.parse_args()
-    if a.riserva is None:
-        a.riserva = os.path.join(os.path.dirname(os.path.abspath(a.storico)), "fred_riserva.json")
+    if a.serie is None:
+        a.serie = os.path.join(os.path.dirname(os.path.abspath(a.storico)), "serie")
+    GUASTI.update(x.strip() for x in a.guasti.split(",") if x.strip())
     t0 = time.time()
     out = costruisci(a)
+    scrivi = True
     try:                                                     # uguale a quello che c'e' gia'? allora non si tocca
         vecchio = json.load(open(a.uscita, encoding="utf-8"))
         # v4 (16/12/2026): mai tornare indietro. Se una serie finisce prima che nel file gia' pubblicato (Yahoo senza
@@ -743,13 +936,16 @@ def main():
             print("%s: NON riscritto, i dati nuovi sono piu' vecchi di quelli pubblicati (chiusura %s contro %s; serie "
                   "indietro: %s). Yahoo senza l'ultima seduta?" % (os.path.basename(a.uscita), out["oggi"], vecchio.get("oggi"),
                   ", ".join("%s %s<%s" % (k, nuovo[k], prima[k]) for k in dietro) or "nessuna"))
-            return
+            return                                           # v8: e le serie salvate restano come sono
         if {k: v for k, v in vecchio.items() if k != "creato"} == \
                 json.loads(json.dumps({k: v for k, v in out.items() if k != "creato"}, allow_nan=False)):
             print("%s: invariato (chiusura del %s), non riscritto" % (os.path.basename(a.uscita), out["oggi"]))
-            return
+            scrivi = False
     except (OSError, ValueError):
         pass
+    salva_serie(a.serie, out["oggi"])                        # v8: le serie salvate, a calcolo riuscito
+    if not scrivi:
+        return
     tmp = a.uscita + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)

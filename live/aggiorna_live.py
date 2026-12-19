@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """I DATI DELLA LIVE, ogni sera dopo la chiusura di Wall Street (11/12/2026, tappa 1; v2 per la GitHub Action).
 
+v7 (19/12/2026, utente: "Ti ho detto che ho la chiave, prepara B!", poi "procedi" sul workflow a riserve): con la chiave
+dell'API di FRED nella variabile d'ambiente FRED_API_KEY (nella GitHub Action dal secret FRED_API_KEY del repository) le
+serie di FRED arrivano dall'API ufficiale, fred/series/observations in JSON (fred.stlouisfed.org/docs/api/fred/
+series_observations.html), con gli stessi numeri di fredgraph.csv; senza chiave da fredgraph.csv come prima (dal 18/12
+Akamai la blocca agli script, 403). La chiave non finisce mai nei messaggi: gli errori mostrano l'indirizzo senza la parte
+dopo "?". Se FRED non risponde resta la copia di riserva della v6. E' la prova del secret, prima del workflow a riserve
+(Yahoo e FRED l'una di riserva all'altra, serie salvate, stato delle serie nell'app).
 v6 (19/12/2026, utente: "Sì, procedi col ripiego sul CPI e fai il push"): dal 18/12 sera FRED risponde 403 agli
 scaricamenti di fredgraph.csv, anche dalla GitHub Action, e senza il CPI lo script si fermava. Ora una serie di FRED che
 non arriva (o arriva vuota, senza date o piu' corta della copia) si prende dalla copia di riserva, con un avviso: --riserva,
@@ -44,7 +51,7 @@ Fonti (le stesse dello storico dove si puo')
   commodities        Yahoo PDBC (chiusure aggiustate per i dividendi) sulla scala dell'indice dello storico (AQR, poi
                      PDBC), mediana sui mesi della coda PDBC, come com_live della v5.76
   CPI, PPI, prod.    FRED CPIAUCNS, PPIACO, INDPRO; per il nastro CPILFESL e il target dei Fed funds (DFEDTARU/L); se
-                     FRED non risponde, la copia di riserva (v6)
+                     FRED non risponde, la copia di riserva (v6); con FRED_API_KEY dall'API ufficiale (v7)
   dividendi, utili   lo storico (Shiller): dopo l'ultimo mese restano fermi, come in serie_live
 
 Uso (Python con numpy e pandas; in locale quello di dashvenv):
@@ -53,6 +60,7 @@ Uso (Python con numpy e pandas; in locale quello di dashvenv):
   --cache CARTELLA    salva gli scaricamenti e li riusa (prove in locale senza riscaricare)
   --riserva FILE      la copia delle serie di FRED per quando FRED non risponde (v6; di partenza fred_riserva.json
                       nella cartella dello storico)
+  FRED_API_KEY        variabile d'ambiente con la chiave dell'API di FRED (v7); senza, fredgraph.csv
   --oro-lbma FILE     l'oro dal fixing LBMA di un file locale invece che da Yahoo (solo per le verifiche)
   --com-storico       le commodities dall'indice dello storico invece che da PDBC (solo per le verifiche, ancora a
                       fine mese)
@@ -131,10 +139,26 @@ def yahoo(ticker, cache=None):
 
 
 def fred(serie, cache=None, da="1999-01-01"):
+    """Una serie di FRED (indice observation_date, valori mancanti tolti). v7: con la chiave in FRED_API_KEY dall'API
+    ufficiale, senza da fredgraph.csv."""
+    chiave = os.environ.get("FRED_API_KEY", "").strip()
+    if chiave:
+        url = ("https://api.stlouisfed.org/fred/series/observations?series_id=%s&observation_start=%s&file_type=json"
+               "&api_key=%s" % (serie, da, chiave))
+        b, _ = scarica(url, cache, "fredapi_%s.json" % serie, ua=False, attesa=60)
+        return fred_da_api(b, serie)
     url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s&cosd=%s" % (serie, da)
     b, _ = scarica(url, cache, "fred_%s.csv" % serie, ua=False, attesa=60)
     d = pd.read_csv(io.BytesIO(b), parse_dates=[0], index_col=0)
     return pd.to_numeric(d.iloc[:, 0], errors="coerce").dropna()
+
+
+def fred_da_api(b, serie):
+    """v7: la risposta JSON di fred/series/observations ({"observations": [{"date", "value"}, ...]}, valori in stringa)
+    come la Series di fredgraph.csv; i valori non numerici (i mancanti) si tolgono."""
+    oss = json.loads(b)["observations"]
+    ix = pd.DatetimeIndex(pd.to_datetime([o["date"] for o in oss]), name="observation_date")
+    return pd.to_numeric(pd.Series([o["value"] for o in oss], index=ix, name=serie), errors="coerce").dropna()
 
 
 def fred_insieme(serie, cache=None):

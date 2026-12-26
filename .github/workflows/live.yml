@@ -54,6 +54,10 @@ jobs:
         id: segnali
         continue-on-error: true
         run: node live/segnali_live.js live/motore.js dati/base.js dati/live.json dati_m/live
+      - name: I segnali di fine mese per Andamento (una riga nuova a mese chiuso; se fallisce resta il file di prima)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python live/mesi_chiusi.py --live live/aggiorna_live.py --storico live/market_US_close_v3.csv --base dati/base.js --uscita dati_m/live/mesi.json
       - name: Commit dei dati se sono cambiati
         run: |
           git config user.name "github-actions[bot]"

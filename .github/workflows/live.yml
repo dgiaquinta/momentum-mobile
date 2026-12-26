@@ -10,6 +10,8 @@
 # fredgraph.csv) e, se cadono tutte e due, la serie salvata in live/serie, che ogni giro aggiorna e mette nel commit; lo
 # stato delle serie va nel file per l'app. Se il giro fallisce (o fallisce il passo dei segnali), l'ultimo passo lo segna in
 # dati_m/live/live.json (giro_fallito): la mobile lo dice finche' un giro non riesce.
+# Dal 26/12/2026, dopo la Live e per conto loro, i prezzi dei fondi della pagina ETF e di Andamento
+# (dati_m/fondi/fondi.json, live/fondi_live.py; nessuno storico): se quel passo sbaglia, la Live e' gia' pubblicata e restano i prezzi della sera prima.
 name: Dati della Live
 on:
   schedule:
@@ -69,4 +71,16 @@ jobs:
           git add dati_m/live/live.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Dati della Live: giro fallito"
+          for i in 1 2 3; do git pull --rebase --autostash --quiet && git push && exit 0; sleep 5; done; exit 1
+      - name: I prezzi dei fondi (se fallisce restano quelli della sera prima)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          python3 live/fondi_live.py --linee live/fondi_linee.json --uscita dati_m/fondi/fondi.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dati_m/fondi/fondi.json
+          if git diff --cached --quiet; then echo "fondi invariati"; exit 0; fi
+          git commit -m "Prezzi dei fondi: chiusura del $(python3 -c 'import json; print(json.load(open("dati_m/fondi/fondi.json"))["fine"])')"
           for i in 1 2 3; do git pull --rebase --autostash --quiet && git push && exit 0; sleep 5; done; exit 1

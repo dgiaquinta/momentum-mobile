@@ -1,4 +1,6 @@
-"""I prezzi serali dei fondi della pagina ETF e di «Andamento» della mobile, v3 (26/12/2026, utente: "non dobbiamo salvare tutto lo storico di questi fondi [...] basta
+"""v4 (28/12/2026, utente: volatilita' e drawdown in Andamento, "A ovunque: solo numeri"): con --giorni FILE scrive anche, FUORI dal repository, i valori giornalieri dei fondi dall'inizio
+dei 10 anni, gia' uniti coi fondi simili: li legge rischio_v1.js e poi spariscono con la macchina dell'Action. fondi.json e' identico alla v3; se quel file non viene, fondi.json resta buono.
+Prima, v3: I prezzi serali dei fondi della pagina ETF e di «Andamento» della mobile, v3 (26/12/2026, utente: "non dobbiamo salvare tutto lo storico di questi fondi [...] basta
 aggiornare i valori singolari dei diversi selettori 1D, 1W, 1M ecc, cosi' i file rimangono leggeri"). Passo a parte dell'Action, dopo la Live: se sbaglia, la Live e' gia' pubblicata e
 resta il file della sera prima. Solo libreria standard di Python. Ogni sera scarica da Yahoo dieci anni di prezzi, li usa in memoria e li butta; scrive un file solo, fondi.json:
   fine, da {periodo: giorno d'inizio}, eurusd, prezzi {linea: chiusura, o [chiusura, giorno] se e' di un'altra sera}, anc = l'ultimo fine mese gia' dentro le pagine, me = i fine mese
@@ -14,7 +16,7 @@ from bisect import bisect_right
 from concurrent.futures import ThreadPoolExecutor
 from statistics import median
 
-A = argparse.ArgumentParser(); [A.add_argument("--" + x, required=True) for x in ("linee", "uscita")]; [A.add_argument("--" + x) for x in ("cartella", "adesso", "salva")]
+A = argparse.ArgumentParser(); [A.add_argument("--" + x, required=True) for x in ("linee", "uscita")]; [A.add_argument("--" + x) for x in ("cartella", "adesso", "salva", "giorni")]
 A = A.parse_args(); ORA = dt.datetime.fromisoformat(A.adesso) if A.adesso else dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 G = dt.date.fromisoformat; FX = "EURUSD=X"; GG = dt.timedelta
 
@@ -168,3 +170,15 @@ if prima and prima["fine"] == O["fine"]:
 if O is not prima:
     os.makedirs(os.path.dirname(os.path.abspath(A.uscita)), exist_ok=True); open(A.uscita + ".tmp", "w", encoding="utf-8").write(json.dumps(O, separators=(",", ":"))); os.replace(A.uscita + ".tmp", A.uscita)
 print("fondi al %s, 1D %s, fondi.json %s, %.1f KB" % (O["fine"], "dal " + O["da"]["1D"] if "1D" in O["da"] else "spento", "invariato" if O is prima else "scritto", os.path.getsize(A.uscita) / 1024))
+
+# ---- v4: i valori giornalieri per volatilita' e drawdown, in un file temporaneo ----
+if A.giorni:
+    try:
+        if O["fine"] != str(fine): raise ValueError("fine %s, prezzi al %s" % (O["fine"], fine))
+        gg = [d for d in CAL if d >= G(O["da"]["10Y"])]; f = {k: [val(k, d) for d in gg] for k in K}
+        vuoti = [k for k in K if not all(f[k])]
+        if RIS: raise ValueError("manca un fondo simile (la riserva mensile non ha i giorni): " + ", ".join("%s (%s)" % x for x in sorted(RIS)))
+        if vuoti: raise ValueError("giorni senza prezzo: " + ", ".join(vuoti))
+        open(A.giorni, "w", encoding="utf-8").write(json.dumps({"fine": O["fine"], "g": [str(d) for d in gg], "f": {k: [float("%.7g" % (x / v[-1])) for x in v] for k, v in f.items()}}, separators=(",", ":")))
+        print("valori giornalieri: %d sedute, %d fondi (file temporaneo)" % (len(gg), len(f)))
+    except Exception as e: print("VALORI GIORNALIERI NON SCRITTI: " + str(e))

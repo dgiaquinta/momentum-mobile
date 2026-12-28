@@ -1,4 +1,7 @@
-"""v4 (28/12/2026, utente: volatilita' e drawdown in Andamento, "A ovunque: solo numeri"): con --giorni FILE scrive anche, FUORI dal repository, i valori giornalieri dei fondi dall'inizio
+"""v5 (28/12/2026): i prezzi sbagliati di Yahoo nei giorni senza scambi. XDWD.MI fra il 2016 e l'estate 2017 ha, a volume zero, prezzi del 4-7% troppo alti: anche il 23/12/2016, inizio dei
+10 anni, e la resa dell'MSCI World a 10 anni usciva troppo bassa. Ora, per i fondi azionari e prima degli ultimi 60 giorni, un prezzo a volume zero lontano piu' del 2,5% da quello che
+direbbero l'ultimo scambio vero e la mediana degli altri fondi azionari si sostituisce con questa stima. UETW vale dal 2021 (fondi_linee_v4.json): prima aveva settimane di prezzi fermi.
+Prima, v4 (28/12/2026, utente: volatilita' e drawdown in Andamento, "A ovunque: solo numeri"): con --giorni FILE scrive anche, FUORI dal repository, i valori giornalieri dei fondi dall'inizio
 dei 10 anni, gia' uniti coi fondi simili: li legge rischio_v1.js e poi spariscono con la macchina dell'Action. fondi.json e' identico alla v3; se quel file non viene, fondi.json resta buono.
 Prima, v3: I prezzi serali dei fondi della pagina ETF e di «Andamento» della mobile, v3 (26/12/2026, utente: "non dobbiamo salvare tutto lo storico di questi fondi [...] basta
 aggiornare i valori singolari dei diversi selettori 1D, 1W, 1M ecc, cosi' i file rimangono leggeri"). Passo a parte dell'Action, dopo la Live: se sbaglia, la Live e' gia' pubblicata e
@@ -24,6 +27,9 @@ G = dt.date.fromisoformat; FX = "EURUSD=X"; GG = dt.timedelta
 def esci(m): print("FONDI NON AGGIORNATI: " + m); sys.exit(1)
 
 
+VOL = {}   # i giorni con scambi, per linea
+
+
 def scarica(sim, dal):
     """[(giorno, chiusura coi proventi, chiusura)] e i giorni in cui la borsa ha una barra, anche vuota (Yahoo a volte ha la seduta senza prezzo)"""
     err = ""
@@ -34,14 +40,16 @@ def scarica(sim, dal):
                 u = "https://query%d.finance.yahoo.com/v8/finance/chart/%s?period1=%d&period2=%d&interval=1d&includeAdjustedClose=true" % (2 - giro % 2, urllib.parse.quote(sim), calendar.timegm(dal.timetuple()), int(time.time()))
                 b = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read().decode()
                 if A.salva: open(os.path.join(A.salva, sim.replace("=", "_") + ".json"), "w", encoding="utf-8").write(b)
-            j = json.loads(b)["chart"]["result"][0]; m = j["meta"]; off = m.get("gmtoffset", 0); q = j["indicators"]["quote"][0]["close"]; a = (j["indicators"].get("adjclose") or [{}])[0].get("adjclose") or q
+            j = json.loads(b)["chart"]["result"][0]; m = j["meta"]; off = m.get("gmtoffset", 0); q = j["indicators"]["quote"][0]["close"]; VOL[sim] = set(); vo = j["indicators"]["quote"][0].get("volume") or []; a = (j["indicators"].get("adjclose") or [{}])[0].get("adjclose") or q
             if sim != FX and m["currency"] != VAL.get(sim, "EUR"): raise ValueError("valuta " + m["currency"])
             loc = ORA + dt.timedelta(seconds=off); R, B = {}, set()
-            for t, x, c in zip(j["timestamp"], a, q):
+            for i, (t, x, c) in enumerate(zip(j["timestamp"], a, q)):
                 g = (dt.datetime(1970, 1, 1) + dt.timedelta(seconds=t + off)).date()
                 if g > loc.date() or g == loc.date() and loc.hour < 18: continue
                 B.add(g)
-                if x and c and x > 0 and c > 0: R[g] = (x, c)
+                if x and c and x > 0 and c > 0:
+                    R[g] = (x, c)
+                    if i < len(vo) and vo[i]: VOL[sim].add(g)
             if not R: raise ValueError("nessun prezzo")
             return R, B
         except Exception as e: err = str(e)[:90]; time.sleep(0 if A.cartella else 1 + giro)
@@ -63,6 +71,22 @@ for s in AZ:
     r = Y[s][0]; dd = sorted(r)
     for a, b in zip(dd, dd[1:]): q.setdefault(b, []).append(r[b][0] / r[a][0] - 1)
 med = {d: median(x) for d, x in q.items() if len(x) >= 5}; C = {}
+# v5: a volume zero, il prezzo atteso dall'ultimo scambio (o dal primo dopo) e dalla mediana dei fondi azionari
+q2, cum, t = {}, {}, 0.   # mediana dei soli fondi con scambi veri quel giorno e il giorno prima (nelle feste di Francoforte Yahoo ha prezzi finti per tutti i fondi di Xetra)
+for s in AZ:
+    r = Y[s][0]; dd = sorted(r); V = VOL.get(s, ())
+    for a, b in zip(dd, dd[1:]):
+        if a in V and b in V: q2.setdefault(b, []).append(math.log(r[b][0] / r[a][0]))
+for d in sorted(q2):
+    if len(q2[d]) >= 3: t += median(q2[d]); cum[d] = t
+for s in AZ:
+    r = Y[s][0]; tr = [d for d in sorted(r) if d in VOL.get(s, ()) and d in cum]; n = 0
+    if not tr: continue
+    for d in sorted(r):
+        if d in VOL[s] or d >= RE or d not in cum: continue
+        i = bisect_right(tr, d) - 1; z = tr[max(i, 0)]; f = r[z][0] * math.exp(cum[d] - cum[z]) / r[d][0]
+        if abs(math.log(f)) > .025: r[d] = (r[d][0] * f, r[d][1] * f); n += 1
+    if n: print("  %s: %d prezzi senza scambi rifatti" % (s, n))
 for s, (r, _) in Y.items():
     ok, dd, a = {}, sorted(r), None
     for i, d in enumerate(dd):

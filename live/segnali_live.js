@@ -47,7 +47,7 @@ const BL = Live.base(B, L), io = BL.i_oggi, nR = io + 1, o = BL.i1872;
 const r4 = (x) => (x == null || x !== x ? null : Math.round(x * 1e6) / 1e6);
 const tms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
 const [aO, mO, dO] = L.oggi.split("-").map(Number);
-const dopo = (k) => new Date(Date.UTC(aO, mO - 1 + k, dO)).toISOString().slice(0, 10);   // le chiusure dopo oggi
+const dopo = (k) => new Date(Date.UTC(aO, mO - 1 + k, Math.min(dO, new Date(Date.UTC(aO, mO + k, 0)).getUTCDate()))).toISOString().slice(0, 10);   // le chiusure dopo oggi; v4: nei mesi corti l'ultimo giorno, come menoMesi
 const menoMesi = (t, k) => { const d = new Date(t); const g = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - k);
   const fine = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(g, fine)); return d.toISOString().slice(0, 10); };
 const j2021 = BL.date.findIndex((d) => d >= "2021-01");               // la prima riga del 2021, qualunque sia il giorno
@@ -117,7 +117,7 @@ const SCARTI = {};
 function controllo(nome, gg, R) {
   const mx = SCARTI[nome] = [0, 0, 0, 0];
   R.forEach((r) => {
-    const x = gg.find((y) => y[0] === r.d); if (!x) return;
+    const x = gg.find((y) => y[0] === r.d); if (!x || +r.d.slice(8) !== dO) return;   // v4: una riga accorciata a fine mese ha i mesi mobili di un altro giorno
     const d = [Math.abs(x[1] - r.m), Math.abs(x[2] - r.MS), Math.abs(x[3] - r.RSI), Math.abs(x[4] - r.DDD)];
     d.forEach((v, i) => { mx[i] = Math.max(mx[i], v); });
     if (Math.max(d[0], d[1], d[3]) > 1e-5 || d[2] > 1e-3) throw new Error(nome + ": il giorno " + r.d + " non torna la riga mensile " + d);
@@ -203,7 +203,7 @@ function incroci(valore, n, pm, psm, su, sT, fine) {
   const su = sp.fermo.righe[0].af1 === 1;
   sp.incroci = { fermo: incroci(prezzoSp, SIG.pm + SIG.psm - 1, SIG.pm, SIG.psm, su, su ? SIG.ti : SIG.to, sp.fermo.righe[K].d) };
   const a = sp.incroci.fermo.giorni[0], f = sp.fermo.righe[0];
-  if (Math.abs(a[1] - f.m) > 1e-6 || Math.abs(a[2] - f.MS) > 1e-6) throw new Error("azionario: il percorso giornaliero non parte dalla riga di oggi");
+  if (Math.abs(a[1] - f.m) > 1e-5 || Math.abs(a[2] - f.MS) > 1e-5) throw new Error("azionario: il percorso giornaliero non parte dalla riga di oggi");   // v4: 1e-5 come per l'oro; a 1e-6 bastava l'arrotondamento del sesto decimale
   // v2: RSI e Δ drawdown di ogni giorno sui mesi mobili di quel giorno; il rendimento reale fino a oggi come aggiorna_live.py
   // (prezzo piu' dividendo/12, CPI della riga mobile), dopo oggi come estesa() (dividendo divq, CPI al ritmo)
   const giornoSp = (s) => {

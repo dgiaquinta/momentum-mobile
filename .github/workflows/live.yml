@@ -12,8 +12,8 @@
 # dati_m/live/live.json (giro_fallito): la mobile lo dice finche' un giro non riesce.
 # Dal 26/12/2026, dopo la Live e per conto loro, i prezzi dei fondi della pagina ETF e di Andamento
 # (dati_m/fondi/fondi.json, live/fondi_live.py; nessuno storico): se quel passo sbaglia, la Live e' gia' pubblicata e restano i prezzi della sera prima.
-# Dal 28/12/2026, per ultimo, volatilita' e drawdown delle strategie pronte (dati_m/fondi/rischio.json, live/rischio.js): i valori giornalieri passano solo in $RUNNER_TEMP.
-# Poi i valori giornalieri per le altre strategie (live/giorni_fondi.py): giorni_base.json e' lo storico, fermo; ogni sera cambia solo giorni.json. Se non combaciano non scrive.
+# Dal 28/12/2026 i valori giornalieri dei fondi (live/giorni_fondi.py): giorni_base.json e' lo storico, fermo; ogni sera cambia solo giorni.json. Se non combaciano non scrive.
+# Per ultimi volatilita' e drawdown delle strategie pronte (dati_m/fondi/rischio.json, live/rischio.js); dal 30/12/2026 anche con l'MSCI World, per il widget, letto da quei due file.
 name: Dati della Live
 on:
   schedule:
@@ -90,18 +90,6 @@ jobs:
           if git diff --cached --quiet; then echo "fondi invariati"; exit 0; fi
           git commit -m "Prezzi dei fondi: chiusura del $(python3 -c 'import json; print(json.load(open("dati_m/fondi/fondi.json"))["fine"])')"
           for i in 1 2 3; do git pull --rebase --autostash --quiet && git push && exit 0; sleep 5; done; exit 1
-      - name: Volatilita' e drawdown delle strategie pronte (se fallisce restano quelli della sera prima)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        timeout-minutes: 2
-        run: |
-          node live/rischio.js live/motore.js dati/base.js dati_m/live/mesi.json dati_m/fondi/fondi.json "$RUNNER_TEMP/fondi_giorni.json" live/panieri.json dati_m/fondi/rischio.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dati_m/fondi/rischio.json
-          if git diff --cached --quiet; then echo "rischio invariato"; exit 0; fi
-          git commit -m "Rischio dei panieri: chiusura del $(python3 -c 'import json; print(json.load(open("dati_m/fondi/rischio.json"))["fine"])')"
-          for i in 1 2 3; do git pull --rebase --autostash --quiet && git push && exit 0; sleep 5; done; exit 1
       - name: I valori giornalieri dei fondi per Andamento (se non combaciano con lo storico restano quelli della sera prima)
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -113,4 +101,16 @@ jobs:
           git add dati_m/fondi/giorni.json dati_m/fondi/giorni_base.json
           if git diff --cached --quiet; then echo "giorni invariati"; exit 0; fi
           git commit -m "Valori giornalieri dei fondi: chiusura del $(python3 -c 'import json; print(json.load(open("dati_m/fondi/giorni.json"))["fine"])')"
+          for i in 1 2 3; do git pull --rebase --autostash --quiet && git push && exit 0; sleep 5; done; exit 1
+      - name: Volatilita' e drawdown delle strategie pronte (se fallisce restano quelli della sera prima)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          node live/rischio.js live/motore.js dati/base.js dati_m/live/mesi.json dati_m/fondi/fondi.json "$RUNNER_TEMP/fondi_giorni.json" live/panieri.json dati_m/fondi/rischio.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dati_m/fondi/rischio.json
+          if git diff --cached --quiet; then echo "rischio invariato"; exit 0; fi
+          git commit -m "Rischio dei panieri: chiusura del $(python3 -c 'import json; print(json.load(open("dati_m/fondi/rischio.json"))["fine"])')"
           for i in 1 2 3; do git pull --rebase --autostash --quiet && git push && exit 0; sleep 5; done; exit 1

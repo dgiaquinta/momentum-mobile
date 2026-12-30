@@ -7,6 +7,9 @@
    corrente - 1 alle chiusure, col massimo che parte dal primo giorno del periodo.
    Controlli prima di scrivere: «fine» uguale a fondi.json; gli inizi dei periodi uguali a fondi.json; la resa di ogni paniere uguale entro 0,05 punti a quella rifatta come la pagina,
    sui soli fine mese e sui prezzi d'inizio periodo di fondi.json; numeri finiti e nei limiti.
+   v2 (30/12/2026, utente: "widget e app mostrano valori diversi"): anche l'MSCI World, per il widget: chiave «w» per l'indice e, in ogni strategia, i fondi con «_w» (azionario
+   sull'MSCI World, panieri.json «mondo»). Si calcola dai valori gia' pubblicati per il telefono (giorni_base.json e giorni.json accanto a USCITA), arrotondati: cosi' il widget mostra gli
+   stessi numeri della pagina, che per l'MSCI World fa il conto da quei file. Se non arrivano alla seduta di stasera valgono i valori interi. Se l'MSCI World sbaglia, il resto esce lo stesso.
      node rischio.js MOTORE.js BASE.js MESI.json FONDI.json GIORNI.json PANIERI.json USCITA.json   (live_v1.js accanto allo script) */
 "use strict";
 const fs = require("fs"), path = require("path"), [MOT, BASE, MESI, FONDI, GIORNI, PAN, USC] = process.argv.slice(2);
@@ -30,6 +33,15 @@ try {
     const K = Object.keys(T).sort(); return (m) => T[m] || T[K.filter((x) => x <= m).pop()];
   }
   // il valore del paniere sui giorni dati; pr(j, i) = prezzo del pezzo j nel giorno i
+  // v2: i valori giornalieri come li legge la pagina
+  function pubblicati() { try {
+    const [b, u] = ["giorni_base.json", "giorni.json"].map((x) => leggi(path.join(path.dirname(USC), x))), gg = [b.da], f = {}; let t = Date.parse(b.da);
+    if (u.dal !== b.fine || String(u.k) !== String(b.k) || u.fine !== F.fine) return null;
+    for (const z of [b, u]) for (const x of z.g) { t += x * 864e5; gg.push(new Date(t).toISOString().slice(0, 10)); }
+    const a = gg.indexOf(F.da["10Y"]); if (a < 0 || gg[gg.length - 1] !== F.fine || PER.some((p) => !gg.includes(F.da[p]))) return null;
+    b.k.forEach((k, j) => { const v = [1]; let l = 0; for (const z of [b, u]) for (const x of z.f[j]) { l += x; v.push(Math.exp(l / 1e4)); } if (v.length !== gg.length || !v.every((y) => y > 0 && isFinite(y))) throw 0; f[k] = v.slice(a); });
+    return [gg.slice(a), f];
+  } catch (e) { return null; } }
   function percorso(giorni, pr, di) {
     let x = null, wp = null, mp = "", V = [1];
     for (let i = 0; i < giorni.length - 1; i++) {
@@ -40,9 +52,9 @@ try {
     return V;
   }
   const r1 = (x) => Math.round(10 * x) / 10;   // un decimale, come si legge: con due, la pagina arrotonderebbe due volte (-17,6475 -> -17,65 -> -17,7)
-  const misura = (V, da) => { const v = V.slice(g.indexOf(da)), r = v.slice(1).map((x, i) => x / v[i] - 1), m = som(r) / r.length; let pk = 0, dd = 0; for (const x of v) { pk = Math.max(pk, x); dd = Math.min(dd, x / pk - 1); }
+  const misura = (V, da, gg = g) => { const v = V.slice(gg.indexOf(da)), r = v.slice(1).map((x, i) => x / v[i] - 1), m = som(r) / r.length; let pk = 0, dd = 0; for (const x of v) { pk = Math.max(pk, x); dd = Math.min(dd, x / pk - 1); }
     const y = [r1(100 * Math.sqrt(som(r.map((z) => (z - m) ** 2)) / (r.length - 1) * 252)), r1(100 * dd)];
-    if (!y.every(Number.isFinite) || y[0] < 1 || y[0] > 60 || y[1] < -70 || y[1] >= 0) esci("numeri fuori dai limiti: " + y); return y; };
+    if (!y.every(Number.isFinite) || y[0] < 1 || y[0] > 60 || y[1] < -70 || y[1] >= 0) throw new Error("numeri fuori dai limiti: " + y); return y; };
   const fine_ = g.filter((d, i) => i === N - 1 || g[i + 1].slice(0, 7) !== d.slice(0, 7)), O = { fine: F.fine, per: PER, sp: PER.map((p) => misura(D.f[P.sp], F.da[p])), p: {} }; let scarto = 0;
   for (const [n, w] of Object.entries(P.strategie)) {
     const di = pesi(w); O.p[n] = {};
@@ -56,8 +68,15 @@ try {
       }
     }
   }
+  let mondo = "";
+  if (P.mondo) try {   // v2
+    const pu = pubblicati(), [gp, fp] = pu || [g, D.f], w = PER.map((p) => misura(fp[P.mondo.sp], F.da[p], gp)), X = {};
+    for (const [n, q_] of Object.entries(P.strategie)) { const di = pesi(q_); X[n] = {};
+      for (const [b, az] of Object.entries(P.mondo.az)) { const f = PZ.map((k) => (k === "az" ? az : P.fondi[b][k])), V = percorso(gp, (j, i) => fp[f[j]][i], di); X[n][b + "_w"] = PER.map((p) => misura(V, F.da[p], gp)); } }
+    for (const n in X) Object.assign(O.p[n], X[n]); O.w = w; mondo = ", MSCI World " + (pu ? "dai valori pubblicati" : "dai valori di stasera");
+  } catch (e) { mondo = ", MSCI World NON calcolato: " + (e && e.message || e); }
   const t = JSON.stringify(O); let prima = ""; try { prima = fs.readFileSync(USC, "utf8"); } catch (e) { /* il primo giro */ }
   if (prima) { let z = null; try { z = JSON.parse(prima); } catch (e) { /* rotto: si riscrive */ } if (z && z.fine > O.fine) esci("la data torna indietro, dal " + z.fine + " al " + O.fine); }
   if (t !== prima) { fs.mkdirSync(path.dirname(path.resolve(USC)), { recursive: true }); fs.writeFileSync(USC + ".tmp", t); fs.renameSync(USC + ".tmp", USC); }
-  console.log("rischio al " + O.fine + ": " + N + " sedute, scarto massimo delle rese " + scarto.toFixed(4) + " punti, " + (t === prima ? "invariato" : "scritto") + ", " + (t.length / 1024).toFixed(1) + " KB");
+  console.log("rischio al " + O.fine + ": " + N + " sedute, scarto massimo delle rese " + scarto.toFixed(4) + " punti, " + (t === prima ? "invariato" : "scritto") + ", " + (t.length / 1024).toFixed(1) + " KB" + mondo);
 } catch (e) { esci(String(e && e.message || e)); }

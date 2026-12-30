@@ -1,4 +1,7 @@
-"""v5 (28/12/2026): i prezzi sbagliati di Yahoo nei giorni senza scambi. XDWD.MI fra il 2016 e l'estate 2017 ha, a volume zero, prezzi del 4-7% troppo alti: anche il 23/12/2016, inizio dei
+"""v6 (30/12/2026, utente: "Oggi invece non si è aggiornata al 29"): la mattina del 30/12 Yahoo aveva vuota la barra del 29/12 di tutti i fondi europei, col prezzo di chiusura gia' nei
+metadati della stessa risposta. Ora, se la barra dell'ultima seduta e' vuota o manca, vale quel prezzo (regularMarketPrice), ma solo se l'ultimo scambio (regularMarketTime) e' di quel
+giorno, la borsa e' chiusa (la regola 2) e la valuta e' quella giusta; poi passa per gli stessi filtri degli altri. Quando la barra si riempie vale la barra. Il cambio resta com'era.
+Prima, v5 (28/12/2026): i prezzi sbagliati di Yahoo nei giorni senza scambi. XDWD.MI fra il 2016 e l'estate 2017 ha, a volume zero, prezzi del 4-7% troppo alti: anche il 23/12/2016, inizio dei
 10 anni, e la resa dell'MSCI World a 10 anni usciva troppo bassa. Ora, per i fondi azionari e prima degli ultimi 60 giorni, un prezzo a volume zero lontano piu' del 2,5% da quello che
 direbbero l'ultimo scambio vero e la mediana degli altri fondi azionari si sostituisce con questa stima. UETW vale dal 2021 (fondi_linee_v4.json): prima aveva settimane di prezzi fermi.
 Prima, v4 (28/12/2026, utente: volatilita' e drawdown in Andamento, "A ovunque: solo numeri"): con --giorni FILE scrive anche, FUORI dal repository, i valori giornalieri dei fondi dall'inizio
@@ -28,6 +31,7 @@ def esci(m): print("FONDI NON AGGIORNATI: " + m); sys.exit(1)
 
 
 VOL = {}   # i giorni con scambi, per linea
+META = {}   # v6: le linee col prezzo dell'ultima seduta preso dai metadati
 
 
 def scarica(sim, dal):
@@ -51,6 +55,10 @@ def scarica(sim, dal):
                     R[g] = (x, c)
                     if i < len(vo) and vo[i]: VOL[sim].add(g)
             if not R: raise ValueError("nessun prezzo")
+            tm, pm = m.get("regularMarketTime"), m.get("regularMarketPrice")   # v6: la barra dell'ultima seduta e' vuota o manca
+            if sim != FX and tm and pm and pm > 0:
+                g = (dt.datetime(1970, 1, 1) + dt.timedelta(seconds=tm + off)).date()
+                if g > max(R) and (g < loc.date() or g == loc.date() and loc.hour >= 18): R[g] = (pm, pm); B.add(g); META[sim] = g
             return R, B
         except Exception as e: err = str(e)[:90]; time.sleep(0 if A.cartella else 1 + giro)
     print("  %s non scaricato: %s" % (sim, err)); return {}, set()
@@ -62,6 +70,7 @@ VAL = {z["s"]: z["v"] for x in FO.values() for z in x.get("simili", [])}; SIM = 
 with ThreadPoolExecutor(4) as E: Y = dict(zip(SIM, E.map(lambda s: scarica(s, DAL), SIM)))
 print("scaricate %d linee su %d" % (sum(bool(r) for r, _ in Y.values()), len(SIM)))
 if not any(r for r, _ in Y.values()): esci("Yahoo non risponde")
+for g in sorted(set(META.values())): print("  %s: barra vuota, prezzo dai metadati per %s" % (g, ", ".join(s for s in SIM if META.get(s) == g)))
 
 # ---- (3) i prezzi sbagliati ----
 gemelle = {}
